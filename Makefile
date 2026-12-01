@@ -1,4 +1,4 @@
-.PHONY: help build build-alpine push push-alpine test test-detect test-build-vars test-build-meta test-inject-env test-build-retry test-nodejs test-python test-go test-rust test-dotnet clean install
+.PHONY: help build build-alpine push push-alpine test test-detect test-build-vars test-build-meta test-inject-env test-build-retry test-ruby-node-build test-port-detection-pull test-nodejs test-python test-go test-rust test-dotnet clean install
 
 # Variables
 REGISTRY ?= miget
@@ -73,6 +73,14 @@ test-build-retry:
 	@echo "Running registry retry tests..."
 	./test/test-build-retry.sh
 
+test-ruby-node-build:
+	@echo "Running Ruby secondary Node.js build tests..."
+	./test/test-ruby-node-build.sh
+
+test-port-detection-pull:
+	@echo "Running port detection pull tests..."
+	./test/test-port-detection-pull.sh
+
 test-nodejs:
 	@echo "Testing Node.js build..."
 	docker run --rm \
@@ -118,7 +126,7 @@ test-dotnet:
 		-e OUTPUT_IMAGE=test-dotnet:latest \
 		$(FULL_IMAGE)
 
-test: test-detect test-generate-secret test-build-vars test-build-meta test-inject-env test-build-retry
+test: test-detect test-generate-secret test-build-vars test-build-meta test-inject-env test-build-retry test-ruby-node-build test-port-detection-pull
 	@echo "All tests passed ✓"
 
 clean:

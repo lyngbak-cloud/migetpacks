@@ -90,6 +90,28 @@ ruby_has_rails_assets() {
   [ -f "$build_dir/Rakefile" ] && [ -d "$build_dir/app/assets" -o -d "$build_dir/app/javascript" ]
 }
 
+# Check if assets:precompile already builds what the Node.js build step would:
+# jsbundling-rails runs the package.json "build" script, vite_ruby runs its own Vite build
+ruby_precompile_runs_node_build() {
+  local build_dir="$1"
+  local package_json="$build_dir/package.json"
+  local lockfile="$build_dir/Gemfile.lock"
+  local build_script
+
+  [ -f "$package_json" ] && [ -f "$lockfile" ] || return 1
+  # The Node.js build step prefers these scripts over "build", and precompile never runs them
+  grep -qE '"(heroku-postbuild|build:prod|build:production)"' "$package_json" && return 1
+  build_script=$(jq -r '.scripts.build // empty' "$package_json" 2>/dev/null)
+  [ -n "$build_script" ] || return 1
+
+  if grep -q '^    jsbundling-rails ' "$lockfile" && [ -z "${SKIP_JS_BUILD+set}" ]; then
+    return 0
+  fi
+  grep -q '^    vite_ruby ' "$lockfile" &&
+    [ "${VITE_RUBY_SKIP_ASSETS_PRECOMPILE_EXTENSION:-}" != "true" ] &&
+    echo "$build_script" | grep -qE '^(bin/)?vite build$'
+}
+
 # Detect local gem paths from Gemfile (gems with path: option)
 # Returns: space-separated list of local gem paths, or empty string
 ruby_detect_local_gems() {
@@ -244,6 +266,10 @@ EOF
   if [ ${#ADDITIONAL_LANGS[@]} -gt 0 ]; then
     for bp_lang in "${ADDITIONAL_LANGS[@]}"; do
       if [ "$bp_lang" != "$LANG_NORMALIZED" ]; then
+        if [ "$bp_lang" = nodejs -o "$bp_lang" = node ] && [ "$has_rails_assets" = true ] && ruby_precompile_runs_node_build "$build_dir"; then
+          info "assets:precompile runs the package.json build itself, skipping the separate Node.js build"
+          continue
+        fi
         buildpack_generate_build "$dockerfile" "$bp_lang" "$build_dir"
       fi
     done
@@ -300,6 +326,13 @@ EOF
 RUN rm -rf .git .github .gitignore test tests spec features .rspec .rubocop* vendor/bundle/ruby/*/cache 2>/dev/null || true
 EOF
     fi
+  fi
+
+  if [ "${RUBY_NODE_MODULES_IN_IMAGE:-true}" = "false" ]; then
+    info "RUBY_NODE_MODULES_IN_IMAGE=false, leaving node_modules out of the image"
+    cat >> "$dockerfile" <<'EOF'
+RUN rm -rf node_modules
+EOF
   fi
 
   # Create runtime directories in builder stage (needed for DHI images which have no shell)

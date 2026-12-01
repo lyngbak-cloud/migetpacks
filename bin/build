@@ -118,6 +118,8 @@ KNOWN_BUILDER_VARS=(
   "CACHE_IMAGE" "CACHE_REGISTRY_INSECURE" "MIX_ENV" "BUNDLE_WITHOUT" "PROJECT_PATH" "DOCKERFILE_PATH" "COMPOSE_FILE"
   "RESULT_FILE" "CUSTOM_DATA" "BUILD_META" "USE_DHI" "DEBUG" "CACHE_KEY" "NO_CACHE" "CACHE_MODE" "CACHE_FROM" "BUILDPACKS" "PUSH_IMAGE" "TAG_LATEST"
   "REGISTRY_MIRROR" "BUILDKIT_HOST" "BUILDKIT_IMAGE" "BUILDPACK_DIR"
+  # Ruby vars
+  "RUBY_NODE_MODULES_IN_IMAGE"
   # Go vars
   "GO_INSTALL_PACKAGE_SPEC" "GO_LINKER_SYMBOL" "GO_LINKER_VALUE" "GO_INSTALL_TOOLS_IN_IMAGE"
   "GO_SETUP_GOPATH_IN_IMAGE" "GO_BUILD_FLAGS"
@@ -634,6 +636,15 @@ generate_secret() {
   openssl rand -hex 32 2>/dev/null || head -c 32 /dev/urandom | xxd -p | tr -d '\n'
 }
 
+# Make a just-built image inspectable. buildx with the docker driver already
+# stored it in the local daemon; other drivers only pushed it.
+pull_for_port_detection() {
+  local image=$1
+  if [ "$(docker buildx inspect 2>/dev/null | awk '/^Driver:/ {print $2; exit}')" != "docker" ]; then
+    docker pull "$image" >/dev/null 2>&1 || true
+  fi
+}
+
 # Detect exposed ports from a Docker image
 detect_ports() {
   local image=$1
@@ -1025,8 +1036,7 @@ if [ "$LANG_NORMALIZED" = "dockerfile" ]; then
   fi
   rm -f "$BUILD_OUTPUT"
 
-  # Pull image for port detection (buildx --push doesn't load locally)
-  docker pull "$OUTPUT_IMAGE" >/dev/null 2>&1 || true
+  pull_for_port_detection "$OUTPUT_IMAGE"
   add_image_result "$OUTPUT_IMAGE"
 
   # Calculate build time
@@ -1144,8 +1154,7 @@ if [ "$LANG_NORMALIZED" = "compose" ]; then
         -t "$SERVICE_IMAGE" $LATEST_TAG_FLAG --push \
         "$FULL_BUILD_CONTEXT"; then
 
-      # Pull image for port detection (buildx --push doesn't load locally)
-      docker pull "$SERVICE_IMAGE" >/dev/null 2>&1 || true
+      pull_for_port_detection "$SERVICE_IMAGE"
       add_image_result "$SERVICE_IMAGE"
       success "Built and pushed $SERVICE_IMAGE"
     else
@@ -2403,8 +2412,7 @@ if [ "$BUILD_EXIT" -ne 0 ]; then
 fi
 rm -f "$BUILD_OUTPUT"
 
-# Pull image for port detection (buildx --push doesn't load locally)
-docker pull "$OUTPUT_IMAGE" >/dev/null 2>&1 || true
+pull_for_port_detection "$OUTPUT_IMAGE"
 add_image_result "$OUTPUT_IMAGE"
 
 # Extract and upload package cache to S3 (only in S3 caching mode)
