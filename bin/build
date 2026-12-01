@@ -639,8 +639,16 @@ detect_ports() {
   local image=$1
   local ports_json
 
-  # Get exposed ports from image config
-  ports_json=$(docker inspect "$image" --format='{{json .Config.ExposedPorts}}' 2>/dev/null || echo "")
+  if [ "$PUSH_IMAGE" != "false" ]; then
+    ports_json=$(docker buildx imagetools inspect "$image" --format '{{json .Image}}' 2>/dev/null \
+      | jq -c --arg platform "$DOCKER_PLATFORM" '(.[$platform] // .) | .config.ExposedPorts' 2>/dev/null) || ports_json=""
+  fi
+
+  if [ -z "$ports_json" ]; then
+    docker pull "$image" >/dev/null 2>&1 || true
+    # Get exposed ports from image config
+    ports_json=$(docker inspect "$image" --format='{{json .Config.ExposedPorts}}' 2>/dev/null || echo "")
+  fi
 
   # Handle null, empty, or invalid JSON
   if [ -z "$ports_json" ] || [ "$ports_json" = "null" ]; then
@@ -1025,8 +1033,6 @@ if [ "$LANG_NORMALIZED" = "dockerfile" ]; then
   fi
   rm -f "$BUILD_OUTPUT"
 
-  # Pull image for port detection (buildx --push doesn't load locally)
-  docker pull "$OUTPUT_IMAGE" >/dev/null 2>&1 || true
   add_image_result "$OUTPUT_IMAGE"
 
   # Calculate build time
@@ -1144,8 +1150,6 @@ if [ "$LANG_NORMALIZED" = "compose" ]; then
         -t "$SERVICE_IMAGE" $LATEST_TAG_FLAG --push \
         "$FULL_BUILD_CONTEXT"; then
 
-      # Pull image for port detection (buildx --push doesn't load locally)
-      docker pull "$SERVICE_IMAGE" >/dev/null 2>&1 || true
       add_image_result "$SERVICE_IMAGE"
       success "Built and pushed $SERVICE_IMAGE"
     else
@@ -2371,8 +2375,6 @@ if [ "$BUILD_EXIT" -ne 0 ]; then
 fi
 rm -f "$BUILD_OUTPUT"
 
-# Pull image for port detection (buildx --push doesn't load locally)
-docker pull "$OUTPUT_IMAGE" >/dev/null 2>&1 || true
 add_image_result "$OUTPUT_IMAGE"
 
 # Extract and upload package cache to S3 (only in S3 caching mode)
