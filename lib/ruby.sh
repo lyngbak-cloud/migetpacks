@@ -328,6 +328,13 @@ EOF
     fi
   fi
 
+  if [ "${RUBY_NODE_MODULES_IN_IMAGE:-true}" = "false" ]; then
+    info "RUBY_NODE_MODULES_IN_IMAGE=false, leaving node_modules out of the image"
+    cat >> "$dockerfile" <<'EOF'
+RUN rm -rf node_modules
+EOF
+  fi
+
   # Create runtime directories in builder stage (needed for DHI images which have no shell)
   cat >> "$dockerfile" <<'EOF'
 RUN mkdir -p /build/tmp /build/log /build/tmp/pids /build/tmp/cache /build/tmp/sockets

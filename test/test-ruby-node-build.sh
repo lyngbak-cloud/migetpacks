@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Tests for skipping the secondary Node.js build when assets:precompile runs it anyway.
+# Tests for the Node.js parts of the Ruby builder: skipping the secondary Node.js build
+# when assets:precompile runs it anyway, and leaving node_modules out on request.
 
 set -e
 
@@ -88,6 +89,35 @@ assert_node_build "jsbundling-rails with heroku-postbuild" kept "$js_postbuild"
 assert_node_build "jsbundling-rails with build:prod" kept "$js_prod"
 assert_node_build "cssbundling-rails, which runs build:css only" kept "$css"
 assert_node_build "no bundling gem" kept "$plain"
+
+# Args: test name, expected (kept|removed), [VAR=value ...]
+assert_node_modules() {
+  local test_name="$1" expected="$2"
+  shift 2
+  local dockerfile="$WORK_DIR/Dockerfile.$TESTS_RUN" actual=kept
+
+  TESTS_RUN=$((TESTS_RUN + 1))
+  echo -n "Testing $test_name... "
+  (
+    set +e
+    for assignment in "$@"; do export "$assignment"; done
+    ruby_generate_builder "$dockerfile" "$vite" "" "" "" false
+  ) >/dev/null
+  grep -qx "RUN rm -rf node_modules" "$dockerfile" && actual=removed
+
+  if [ "$actual" = "$expected" ]; then
+    echo -e "${GREEN}PASSED${NC}"
+    TESTS_PASSED=$((TESTS_PASSED + 1))
+  else
+    echo -e "${RED}FAILED${NC}"
+    echo "  expected node_modules to be $expected, it was $actual"
+    TESTS_FAILED=$((TESTS_FAILED + 1))
+  fi
+}
+
+assert_node_modules "node_modules kept by default" kept
+assert_node_modules "node_modules kept with RUBY_NODE_MODULES_IN_IMAGE=true" kept RUBY_NODE_MODULES_IN_IMAGE=true
+assert_node_modules "node_modules removed with RUBY_NODE_MODULES_IN_IMAGE=false" removed RUBY_NODE_MODULES_IN_IMAGE=false
 
 echo ""
 echo "Tests run: $TESTS_RUN, passed: $TESTS_PASSED, failed: $TESTS_FAILED"

@@ -108,6 +108,8 @@ The following are removed from the final image:
 - `.rspec`, `.rubocop*`
 - `vendor/bundle/ruby/*/cache/`
 
+`node_modules/` stays in the image by default, because some apps need it at runtime: `mjml-rails`, `grover`/Puppeteer, server-side rendering, or a Procfile process that runs `node`. If your app only needs it to build assets, set `RUBY_NODE_MODULES_IN_IMAGE=false` to leave it out and make the image smaller. The `node` binary stays either way.
+
 ## Run Command
 
 The default run command is determined in this order:
