@@ -90,6 +90,15 @@ If your project has a `Rakefile` and either `app/assets/` or `app/javascript/` d
 2. Runs `bundle exec rake assets:precompile`
 3. Runs `bundle exec rake assets:clean`
 
+When Node.js is a secondary buildpack, its build step (`heroku-postbuild`, `build:prod`, `build:production` or `build` from `package.json`) runs before `assets:precompile`. It is skipped when `assets:precompile` would run the same build again:
+
+| Gem in `Gemfile.lock` | Skipped when |
+|---|---|
+| `jsbundling-rails` | the step would run `build`, and `SKIP_JS_BUILD` is not set |
+| `vite_ruby` (`vite_rails`) | the `build` script is exactly `vite build` or `bin/vite build`, and `VITE_RUBY_SKIP_ASSETS_PRECOMPILE_EXTENSION` is not `true` |
+
+`cssbundling-rails` runs `build:css` during precompile, not `build`, so it never skips the step.
+
 ### Runtime Cleanup
 
 The following are removed from the final image:
