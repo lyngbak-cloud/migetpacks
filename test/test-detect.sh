@@ -111,6 +111,40 @@ test_version_detect() {
 }
 
 # Create test fixtures
+test_version_exact() {
+  local test_name=$1
+  local language=$2
+  local expected_version=$3
+  local file=$4
+  local content=$5
+  local dir="$TEST_DIR/version-exact"
+
+  TESTS_RUN=$((TESTS_RUN + 1))
+
+  echo -n "Testing $test_name... "
+
+  rm -rf "$dir"
+  mkdir -p "$dir"
+  printf '%b' "$content" > "$dir/$file"
+  if [ -n "$6" ]; then
+    printf '%b' "$7" > "$dir/$6"
+  fi
+
+  output=$(LANGUAGE="$language" "$ROOT_DIR/bin/detect-version" "$dir" 2>&1)
+
+  if [ "$output" = "$expected_version" ]; then
+    echo -e "${GREEN}PASSED${NC}"
+    TESTS_PASSED=$((TESTS_PASSED + 1))
+    return 0
+  fi
+
+  echo -e "${RED}FAILED${NC}"
+  echo "  Expected version: $expected_version"
+  echo "  Got: $output"
+  TESTS_FAILED=$((TESTS_FAILED + 1))
+  return 1
+}
+
 setup_fixtures() {
   echo -e "${YELLOW}Setting up test fixtures...${NC}"
   mkdir -p "$TEST_DIR"
@@ -289,6 +323,20 @@ run_tests() {
   test_version_detect "Kotlin default version" "$TEST_DIR/unknown-app" "kotlin" "2.1.0"
   test_version_detect "Elixir default version" "$TEST_DIR/unknown-app" "elixir" "1.18.4"
   test_version_detect "PHP default version" "$TEST_DIR/unknown-app" "php" "8.3"
+
+  echo -e "\n${YELLOW}Running version constraint tests...${NC}\n"
+
+  test_version_exact "Node.js two-bound range" "nodejs" "18" "package.json" '{"engines":{"node":">=18 <21"}}'
+  test_version_exact "Node.js OR range" "nodejs" "20" "package.json" '{"engines":{"node":"18 || 20"}}'
+  test_version_exact "Node.js engines with dependency named node" "nodejs" "22" "package.json" '{"dependencies":{"node":"^18.2.0"},"engines":{"node":"22.x"}}'
+  test_version_exact "Node.js lts alias" "nodejs" "lts" ".nvmrc" 'lts/*\n'
+  test_version_exact "Node.js lts codename" "nodejs" "iron" ".nvmrc" 'lts/iron\n'
+  test_version_exact "Python two-bound requires-python" "python" "3.10" "pyproject.toml" '[project]\nrequires-python = ">=3.10,<3.13"\n'
+  test_version_exact "Python Poetry caret" "python" "3.11" "pyproject.toml" '[tool.poetry.dependencies]\npython = "^3.11"\n'
+  test_version_exact "PHP single-pipe OR" "php" "8" "composer.json" '{"require":{"php":"^7.4|^8.0"}}'
+  test_version_exact "PHP patch wildcard" "php" "8.4" "composer.json" '{"require":{"php":"8.4.*"}}'
+  test_version_exact "Java distribution prefix" "java" "21" "system.properties" 'java.runtime.version=zulu-21\n'
+  test_version_exact "Ruby version from Gemfile file directive" "ruby" "3.3.1" "Gemfile" 'ruby file: ".tool-versions"\n' ".tool-versions" 'nodejs 20.11.0\nruby 3.3.1\n'
 }
 
 # Main

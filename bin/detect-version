@@ -21,7 +21,7 @@ normalize_version_constraint() {
   constraint=$(echo "$constraint" | sed 's/^v//')
 
   # Check if constraint contains "||" (OR alternatives)
-  if echo "$constraint" | grep -q '||'; then
+  if echo "$constraint" | grep -q '|'; then
     # Split by "||" and find the highest major version
     # Use tr to split and process each alternative
     local IFS_BACKUP="$IFS"
@@ -55,7 +55,7 @@ normalize_version_constraint() {
   if echo "$constraint" | grep -qE '^[><=^~]'; then
     # Handle semver operators: >=, <=, >, <, ^, ~, =
     # Extract the version number after the operator
-    result=$(echo "$constraint" | sed -E 's/^[><=^~]+[[:space:]]*//')
+    result=$(echo "$constraint" | sed -E 's/^[><=^~]+[[:space:]]*//; s/[,<>=[:space:]].*$//')
 
     # For ^X.Y.Z or ~X.Y.Z, extract major.minor (these mean "compatible with")
     # For >=X.Y or >X.Y, keep major.minor as minimum version
@@ -70,8 +70,8 @@ normalize_version_constraint() {
   fi
 
   # Handle "X.x" or "X.*" patterns -> just major version
-  if echo "$constraint" | grep -qE '^[0-9]+\.[x*]$'; then
-    result=$(echo "$constraint" | sed -E 's/^([0-9]+)\.[x*]$/\1/')
+  if echo "$constraint" | grep -qE '^[0-9]+(\.[0-9]+)?\.[x*]$'; then
+    result=$(echo "$constraint" | sed -E 's/\.[x*]$//')
     echo "$result"
     return 0
   fi
@@ -96,11 +96,14 @@ detect_node_version() {
     version=$(grep -v '^#' "$BUILD_DIR/.nvmrc" | grep -v '^$' | head -1 | tr -d '[:space:]')
   # Check package.json engines field
   elif [ -f "$BUILD_DIR/package.json" ]; then
-    version=$(cat "$BUILD_DIR/package.json" | \
-      grep -E '"node"[[:space:]]*:' | \
-      sed -E 's/.*"node"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/' | \
+    version=$(jq -r '.engines.node // empty' "$BUILD_DIR/package.json" 2>/dev/null | \
       tr -d '[:space:]')
   fi
+
+  case "$version" in
+    lts/\*) version="lts" ;;
+    lts/*) version="${version#lts/}" ;;
+  esac
 
   # Default version if nothing specified
   if [ -z "$version" ]; then
@@ -163,9 +166,19 @@ detect_ruby_version() {
     version=$(grep -v '^#' "$BUILD_DIR/.ruby-version" | grep -v '^$' | head -1 | tr -d '[:space:]')
   # Check Gemfile
   elif [ -f "$BUILD_DIR/Gemfile" ]; then
-    version=$(grep -E "^ruby" "$BUILD_DIR/Gemfile" | \
-      sed -E "s/ruby[[:space:]]*['\"]([^'\"]+)['\"].*/\1/" | \
-      tr -d '[:space:]')
+    local ruby_file=$(grep -E "^ruby[[:space:]]+file:" "$BUILD_DIR/Gemfile" | \
+      sed -E "s/.*file:[[:space:]]*['\"]([^'\"]+)['\"].*/\1/" | head -1)
+    if [ -n "$ruby_file" ]; then
+      if [ -f "$BUILD_DIR/$ruby_file" ]; then
+        version=$(grep -E '^(ruby[[:space:]-]+)?[0-9]' "$BUILD_DIR/$ruby_file" | head -1 | \
+          sed -E 's/^ruby[[:space:]-]+//' | \
+          tr -d '[:space:]')
+      fi
+    else
+      version=$(grep -E "^ruby" "$BUILD_DIR/Gemfile" | \
+        sed -E "s/ruby[[:space:]]*['\"]([^'\"]+)['\"].*/\1/" | \
+        tr -d '[:space:]')
+    fi
   fi
 
   # Default version if nothing specified
@@ -245,6 +258,7 @@ detect_python_version() {
       tr -d '[:space:]')
 
     if [ -n "$version" ]; then
+      version=$(normalize_version_constraint "$version")
       echo "$version"
       return 0
     fi
@@ -348,7 +362,8 @@ detect_java_version() {
   if [ -f "$BUILD_DIR/system.properties" ]; then
     version=$(grep -E "^java.runtime.version" "$BUILD_DIR/system.properties" | \
       cut -d'=' -f2 | \
-      tr -d '[:space:]')
+      tr -d '[:space:]' | \
+      sed -E 's/^[a-z]+-//')
 
     if [ -n "$version" ]; then
       echo "$version"
