@@ -12,7 +12,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v ~/.docker/config.json:/root/.docker/config.json:ro \
   -e OUTPUT_IMAGE=compose-example:local \
-  miget/migetpacks:local
+  lyngbak/lyngpacks:local
 ```
 
 ### Standard Build (Mac)
@@ -23,7 +23,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=compose-example:local \
   -e ARCH=arm64 \
-  miget/migetpacks:local
+  lyngbak/lyngpacks:local
 ```
 
 This builds all services defined in `compose.yaml`, creating images like:

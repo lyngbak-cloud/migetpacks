@@ -11,7 +11,7 @@ spec:
       revision: main
 
   strategy:
-    name: migetpacks
+    name: lyngpacks
     kind: ClusterBuildStrategy
 
   paramValues:

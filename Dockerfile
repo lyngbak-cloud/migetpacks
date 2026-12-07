@@ -1,4 +1,4 @@
-# migetpacks - Auto-detecting buildpacks for container images
+# lyngpacks - Auto-detecting buildpacks for container images
 # Built by miget.com - https://miget.com
 # Uses miget/container-os which comes with dockerd out of the box
 

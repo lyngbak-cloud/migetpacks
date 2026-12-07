@@ -5,25 +5,25 @@ description: "Build and test container images locally using Docker Desktop witho
 
 ## Overview
 
-migetpacks can build container images locally using your Docker socket. When `OUTPUT_IMAGE` does not contain a registry prefix, the built image stays on your local Docker daemon and is never pushed to a remote registry.
+Lyngpacks can build container images locally using your Docker socket. When `OUTPUT_IMAGE` does not contain a registry prefix, the built image stays on your local Docker daemon and is never pushed to a remote registry.
 
 ## Prerequisites
 
 - Docker Desktop (Mac/Windows) or Docker Engine (Linux)
 - Docker daemon running
-- The migetpacks image pulled locally
+- The Lyngpacks image pulled locally
 
 ```bash
-docker pull miget/migetpacks:latest
+docker pull lyngbak/lyngpacks:latest
 ```
 
 <Info>
-migetpacks uses Docker-in-Docker internally. Docker Desktop on Mac and Windows handles this transparently through its Linux VM. No `--privileged` flag or special configuration is needed.
+Lyngpacks uses Docker-in-Docker internally. Docker Desktop on Mac and Windows handles this transparently through its Linux VM. No `--privileged` flag or special configuration is needed.
 </Info>
 
 ## Building Locally
 
-Mount your application source code and the Docker socket, then run migetpacks:
+Mount your application source code and the Docker socket, then run Lyngpacks:
 
 <Tabs>
   <Tab title="macOS">
@@ -32,7 +32,7 @@ Mount your application source code and the Docker socket, then run migetpacks:
       -v $(pwd):/workspace/source:ro \
       -v /var/run/docker.sock:/var/run/docker.sock \
       -e OUTPUT_IMAGE=my-app:local \
-      miget/migetpacks:latest
+      lyngbak/lyngpacks:latest
     ```
   </Tab>
   <Tab title="Windows (PowerShell)">
@@ -41,7 +41,7 @@ Mount your application source code and the Docker socket, then run migetpacks:
       -v ${PWD}:/workspace/source:ro `
       -v /var/run/docker.sock:/var/run/docker.sock `
       -e OUTPUT_IMAGE=my-app:local `
-      miget/migetpacks:latest
+      lyngbak/lyngpacks:latest
     ```
   </Tab>
   <Tab title="Linux">
@@ -50,7 +50,7 @@ Mount your application source code and the Docker socket, then run migetpacks:
       -v $(pwd):/workspace/source:ro \
       -v /var/run/docker.sock:/var/run/docker.sock \
       -e OUTPUT_IMAGE=my-app:local \
-      miget/migetpacks:latest
+      lyngbak/lyngpacks:latest
     ```
   </Tab>
 </Tabs>
@@ -67,7 +67,7 @@ When `OUTPUT_IMAGE` does not contain a `/` with a registry domain (e.g., `my-app
 
 ## Language Override
 
-By default, migetpacks auto-detects the language. You can override this with the `LANGUAGE` environment variable:
+By default, Lyngpacks auto-detects the language. You can override this with the `LANGUAGE` environment variable:
 
 <CodeGroup>
 ```bash Node.js
@@ -76,7 +76,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-app:local \
   -e LANGUAGE=nodejs \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ```bash Python
@@ -85,7 +85,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-app:local \
   -e LANGUAGE=python \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ```bash Ruby
@@ -94,13 +94,13 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-app:local \
   -e LANGUAGE=ruby \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 </CodeGroup>
 
 ## Custom Environment Variables
 
-Any environment variable not recognized by migetpacks is automatically injected into the generated Dockerfile as an `ENV` statement:
+Any environment variable not recognized by Lyngpacks is automatically injected into the generated Dockerfile as an `ENV` statement:
 
 ```bash
 docker run --rm \
@@ -109,7 +109,7 @@ docker run --rm \
   -e OUTPUT_IMAGE=my-app:local \
   -e NODE_OPTIONS="--max-old-space-size=4096" \
   -e NEXT_PUBLIC_API_URL="http://localhost:3000" \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ## Debugging Tips
@@ -150,7 +150,7 @@ docker inspect my-app:local --format='{{json .Config.ExposedPorts}}'
 
 ## Architecture Override
 
-By default, migetpacks builds for `x86_64`. To build for a different architecture:
+By default, Lyngpacks builds for `x86_64`. To build for a different architecture:
 
 ```bash
 docker run --rm \
@@ -158,7 +158,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-app:local \
   -e ARCH=arm64 \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ## Source Mount Options

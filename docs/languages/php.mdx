@@ -1,11 +1,11 @@
 ---
 title: "PHP"
-description: "Build and deploy PHP applications with migetpacks using FrankenPHP."
+description: "Build and deploy PHP applications with Lyngpacks using FrankenPHP."
 ---
 
 ## Detection
 
-migetpacks detects a PHP application when any of the following files are present in the project root:
+Lyngpacks detects a PHP application when any of the following files are present in the project root:
 
 - `composer.json`
 - `index.php`
@@ -28,7 +28,7 @@ FrankenPHP supports PHP 8.2, 8.3, and 8.4. Older versions will fall back to PHP 
 
 ## Build Process
 
-migetpacks generates a multi-stage Dockerfile using [FrankenPHP](https://frankenphp.dev/) (a modern PHP application server built on Go and Caddy):
+Lyngpacks generates a multi-stage Dockerfile using [FrankenPHP](https://frankenphp.dev/) (a modern PHP application server built on Go and Caddy):
 
 ```dockerfile
 # Build stage
@@ -71,7 +71,7 @@ Extensions declared in `composer.json` under `require` with the `ext-` prefix ar
 
 ### Web Root Detection
 
-migetpacks automatically detects the web root directory by checking for these directories (in order):
+Lyngpacks automatically detects the web root directory by checking for these directories (in order):
 
 1. `web/`
 2. `public/`
@@ -134,7 +134,7 @@ When `BUILD_CACHE_DIR` is set, Composer packages are cached at:
 Docker Hardened Images (DHI) are **not supported** for PHP. FrankenPHP is a specialized application server that requires its own base image.
 </Warning>
 
-When `USE_DHI=true` is set, migetpacks will continue to use the standard FrankenPHP images.
+When `USE_DHI=true` is set, Lyngpacks will continue to use the standard FrankenPHP images.
 
 ## Example
 
@@ -143,7 +143,7 @@ docker run --rm \
   -v /path/to/php-app:/workspace/source \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-php-app:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### With custom environment variables
@@ -155,5 +155,5 @@ docker run --rm \
   -e OUTPUT_IMAGE=my-php-app:latest \
   -e PHP_INI_MEMORY_LIMIT=512M \
   -e APP_ENV=production \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Node.js build support for migetpacks
+# Node.js build support for lyngpacks
 
 # Detect package manager from lockfiles and package.json
 # Sets: NODEJS_PKG_MANAGER (npm, yarn, pnpm)

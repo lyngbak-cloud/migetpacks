@@ -1,5 +1,5 @@
 #!/bin/bash
-# Bun build support for migetpacks
+# Bun build support for lyngpacks
 
 # Get Docker images for Bun builds
 # Sets: BUILD_IMAGE, RUNTIME_IMAGE

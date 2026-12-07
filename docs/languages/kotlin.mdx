@@ -1,11 +1,11 @@
 ---
 title: "Kotlin"
-description: "Build and deploy Kotlin applications with migetpacks using Gradle."
+description: "Build and deploy Kotlin applications with Lyngpacks using Gradle."
 ---
 
 ## Detection
 
-migetpacks detects a Kotlin application when any of the following conditions are met:
+Lyngpacks detects a Kotlin application when any of the following conditions are met:
 
 - `settings.gradle.kts` exists
 - `.kt` files exist in `src/` directory
@@ -40,7 +40,7 @@ The JDK version used for compilation and runtime is read from:
 
 ## Build Process
 
-migetpacks generates a multi-stage Dockerfile using Eclipse Temurin JDK with Gradle:
+Lyngpacks generates a multi-stage Dockerfile using Eclipse Temurin JDK with Gradle:
 
 ```dockerfile
 # Build stage
@@ -73,7 +73,7 @@ COPY --from=builder --chown=1000:1000 /build /app
 
 ### Gradle Wrapper
 
-If `gradlew` is present in the project root, migetpacks uses the Gradle Wrapper for correct version compatibility. Otherwise, it falls back to the system Gradle.
+If `gradlew` is present in the project root, Lyngpacks uses the Gradle Wrapper for correct version compatibility. Otherwise, it falls back to the system Gradle.
 
 ## Run Command
 
@@ -150,7 +150,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-kotlin-app:latest \
   -e USE_DHI=true \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ## Example
@@ -160,7 +160,7 @@ docker run --rm \
   -v /path/to/kotlin-app:/workspace/source \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-kotlin-app:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### With build cache
@@ -172,5 +172,5 @@ docker run --rm \
   -v /tmp/build-cache:/cache \
   -e OUTPUT_IMAGE=my-kotlin-app:latest \
   -e BUILD_CACHE_DIR=/cache \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```

@@ -1,0 +1,96 @@
+---
+title: "Supported generators"
+description: "Static site generators Lyngpacks Static detects, how each is detected and where its output lands"
+---
+
+Lyngpacks Static picks the generator from the files in the project. Set `GENERATOR` to skip detection.
+
+## React Ecosystem
+| Generator | Detection | Build Output |
+|-----------|-----------|--------------|
+| Next.js | `next.config.js` | `dist/` or `out/` |
+| Gatsby | `gatsby-config.js` | `public/` |
+| Create React App | `react-scripts` in `package.json` | `build/` |
+| Preact | `preact` in `package.json` | `build/` |
+| React Router v7 | `react-router.config.js` | `build/client/` |
+| Remix | `remix.config.js` or `@remix-run/dev` | `build/client/` |
+| TanStack Start | `@tanstack/react-start` in `package.json` | `.output/public/` |
+| RedwoodJS | `redwood.toml` | `web/dist/` |
+| Hydrogen | `@shopify/hydrogen` in `package.json` | `dist/client/` |
+
+## Vue.js Ecosystem
+| Generator | Detection | Build Output |
+|-----------|-----------|--------------|
+| Nuxt | `nuxt.config.js` | `.output/public/` |
+| Gridsome | `gridsome.config.js` | `dist/` |
+| VuePress | `.vuepress/config.js` | `.vuepress/dist/` |
+| Vue (Vue CLI) | `@vue/cli-service` in `package.json` | `dist/` |
+
+## Angular Ecosystem
+| Generator | Detection | Build Output |
+|-----------|-----------|--------------|
+| Angular | `angular.json` | `dist/<project>/` |
+| Scully | `scully.config.js` | `dist/static/` |
+
+## Documentation
+| Generator | Detection | Build Output |
+|-----------|-----------|--------------|
+| Docusaurus | `docusaurus.config.js` | `build/` |
+| VitePress | `.vitepress/` directory | `.vitepress/dist/` |
+| VuePress | `.vuepress/config.js` | `.vuepress/dist/` |
+
+## Other Generators
+| Generator | Detection | Build Output |
+|-----------|-----------|--------------|
+| Astro | `astro.config.mjs` | `dist/` |
+| SvelteKit | `svelte.config.js` | `build/` |
+| SolidStart | `app.config.ts` | `dist/public/` |
+| Vite | `vite.config.js` | `dist/` |
+| Eleventy | `.eleventy.js` | `_site/` |
+| Hexo | `_config.yml` + `source/` | `public/` |
+| Hugo | `hugo.toml` | `public/` |
+| Zola | `config.toml` + `templates/` | `public/` |
+| Jekyll | `_config.yml` | `_site/` |
+| Middleman | `config.rb` | `build/` |
+| Parcel | `parcel` in `package.json` | `dist/` |
+| Brunch | `brunch-config.js` | `public/` |
+| Ember | `ember-cli-build.js` | `dist/` |
+| Storybook | `.storybook/` directory | `storybook-static/` |
+| Stencil | `stencil.config.ts` | `www/` |
+
+## GENERATOR values
+
+| Value | Description |
+|-------|-------------|
+| `nextjs` | Next.js with static export |
+| `gatsby` | Gatsby |
+| `cra` | Create React App |
+| `preact` | Preact |
+| `react-router` | React Router v7 |
+| `remix` | Remix (SPA mode) |
+| `tanstack-start` | TanStack Start |
+| `redwoodjs` | RedwoodJS (web side) |
+| `hydrogen` | Shopify Hydrogen (client bundle) |
+| `nuxt` | Nuxt.js |
+| `gridsome` | Gridsome |
+| `vuepress` | VuePress |
+| `vue` | Vue (Vue CLI) |
+| `angular` | Angular |
+| `scully` | Scully |
+| `docusaurus` | Docusaurus |
+| `vitepress` | VitePress |
+| `astro` | Astro |
+| `sveltekit` | SvelteKit |
+| `solidstart` | SolidStart |
+| `vite` | Vite |
+| `eleventy` | Eleventy (11ty) |
+| `hexo` | Hexo |
+| `hugo` | Hugo |
+| `zola` | Zola |
+| `jekyll` | Jekyll |
+| `middleman` | Middleman |
+| `parcel` | Parcel |
+| `brunch` | Brunch |
+| `ember` | Ember.js |
+| `storybook` | Storybook |
+| `stencil` | Stencil |

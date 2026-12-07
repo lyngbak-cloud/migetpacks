@@ -1,6 +1,6 @@
 # Dockerfile Example
 
-An example of using a custom Dockerfile with migetpacks.
+An example of using a custom Dockerfile with lyngpacks.
 
 ## Build
 
@@ -13,7 +13,7 @@ docker run --rm \
   -v ~/.docker/config.json:/root/.docker/config.json:ro \
   -e OUTPUT_IMAGE=dockerfile-example:local \
   -e LANGUAGE=dockerfile \
-  miget/migetpacks:local
+  lyngbak/lyngpacks:local
 ```
 
 ### Standard Build (Mac)
@@ -25,7 +25,7 @@ docker run --rm \
   -e OUTPUT_IMAGE=dockerfile-example:local \
   -e LANGUAGE=dockerfile \
   -e ARCH=arm64 \
-  miget/migetpacks:local
+  lyngbak/lyngpacks:local
 ```
 
 > **Note:** Custom Dockerfiles are built as-is. DHI support depends on the base images used in your Dockerfile.

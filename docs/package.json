@@ -1,5 +1,5 @@
 {
-  "name": "migetpacks-docs",
+  "name": "lyngpacks-docs",
   "private": true,
   "scripts": {
     "dev": "mintlify dev",

@@ -1,7 +1,7 @@
 {
   "name": "nodejs-example",
   "version": "1.0.0",
-  "description": "Node.js Hello World for Migetpacks",
+  "description": "Node.js Hello World for Lyngpacks",
   "engines": {
     "node": "22"
   },

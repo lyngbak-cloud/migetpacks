@@ -1,0 +1,40 @@
+---
+title: "Lyngbak"
+description: "Deploy with Lyngpacks on Lyngbak (formerly Miget)"
+---
+
+## What is Lyngbak
+
+[Lyngbak (formerly Miget)](https://lyngbak.com) is the agentic infrastructure cloud that created and maintains Lyngpacks. Developers and their coding agents deploy apps, databases and workers there, with compute billed the way it runs: a flat resource, Usage Billing by the second, or both in one workspace.
+
+Lyngpacks is built in. Push your code and it is detected, built and deployed without a Dockerfile or a build configuration.
+
+## How it works
+
+When you push to Lyngbak, the platform runs Lyngpacks to:
+
+- Detect your language and version from the source
+- Generate a multi-stage Dockerfile
+- Build a non-root container image
+- Hand the image to the platform, which deploys it
+
+## What you get
+
+<CardGroup cols={2}>
+  <Card title="No per-app fee" icon="coins" href="https://lyngbak.com/plans">
+    A flat resource runs every app, database and worker you put on it. Short-lived workloads can go on Usage Billing by the second.
+  </Card>
+  <Card title="Managed databases" icon="database">
+    PostgreSQL, MySQL and Valkey next to your apps.
+  </Card>
+  <Card title="MicroVM isolation" icon="shield-halved" href="https://lyngbak.com/security">
+    Workloads run in isolated microVMs, in ISO 27001 certified data centers.
+  </Card>
+  <Card title="Built for agents" icon="terminal" href="https://lyngbak.com/agents">
+    A REST API, an agent skill and scoped tokens, so your coding agent can deploy and read logs.
+  </Card>
+</CardGroup>
+
+## Getting started
+
+Sign up at [lyngbak.com](https://lyngbak.com) and connect your repository.

@@ -7,17 +7,17 @@ description: "ClusterBuildStrategy for Kubernetes-native builds"
 
 [Shipwright](https://shipwright.io) is a Kubernetes-native build framework that provides a declarative API for building container images. It abstracts away the complexity of container builds by defining **BuildStrategies** that encapsulate build tools and processes.
 
-migetpacks integrates with Shipwright as a **ClusterBuildStrategy**, allowing you to build application containers directly from source code using Kubernetes-native resources.
+Lyngpacks integrates with Shipwright as a **ClusterBuildStrategy**, allowing you to build application containers directly from source code using Kubernetes-native resources.
 
 ## ClusterBuildStrategy
 
-The ClusterBuildStrategy defines how migetpacks runs inside the cluster. It specifies the builder image, volumes, and parameters available to builds.
+The ClusterBuildStrategy defines how Lyngpacks runs inside the cluster. It specifies the builder image, volumes, and parameters available to builds.
 
 ```yaml
 apiVersion: shipwright.io/v1beta1
 kind: ClusterBuildStrategy
 metadata:
-  name: migetpacks
+  name: lyngpacks
 spec:
   volumes:
     - name: results
@@ -27,7 +27,7 @@ spec:
         claimName: build-cache  # RWX PVC shared across builds
   steps:
     - name: build
-      image: miget/migetpacks:latest
+      image: lyngbak/lyngpacks:latest
       securityContext:
         privileged: true  # Required for Docker-in-Docker
       volumeMounts:
@@ -54,12 +54,12 @@ spec:
 ```
 
 <Note>
-The `privileged: true` security context is required because migetpacks uses Docker-in-Docker (DinD) to build container images.
+The `privileged: true` security context is required because Lyngpacks uses Docker-in-Docker (DinD) to build container images.
 </Note>
 
 ## Volumes
 
-migetpacks uses several volume types in Shipwright builds:
+Lyngpacks uses several volume types in Shipwright builds:
 
 | Volume | Type | Purpose |
 |--------|------|---------|
@@ -89,7 +89,7 @@ Any environment variable not in the known builder variables list is automaticall
 
 ## RESULT_FILE for Post-Build Steps
 
-When `RESULT_FILE` is set, migetpacks writes a JSON file containing build results. This enables post-build steps (like deployment notifications) to access build metadata.
+When `RESULT_FILE` is set, Lyngpacks writes a JSON file containing build results. This enables post-build steps (like deployment notifications) to access build metadata.
 
 The builder always exits with code 0 to ensure post-build steps execute. Check the `status` field in the result JSON to determine if the build succeeded or failed.
 
@@ -99,7 +99,7 @@ volumes:
     emptyDir: {}
 steps:
   - name: build
-    image: miget/migetpacks:latest
+    image: lyngbak/lyngpacks:latest
     volumeMounts:
       - name: results
         mountPath: /workspace/output
@@ -133,7 +133,7 @@ spec:
       revision: main
     contextDir: .  # Or a subdirectory for monorepos
   strategy:
-    name: migetpacks
+    name: lyngpacks
     kind: ClusterBuildStrategy
   output:
     image: registry.io/your-org/your-app:latest
@@ -193,17 +193,17 @@ This complete example shows a ClusterBuildStrategy with build caching, registry 
 apiVersion: shipwright.io/v1beta1
 kind: ClusterBuildStrategy
 metadata:
-  name: migetpacks-full
+  name: lyngpacks-full
 spec:
   volumes:
     - name: results
       emptyDir: {}
     - name: build-cache
       persistentVolumeClaim:
-        claimName: migetpacks-cache  # RWX PVC
+        claimName: lyngpacks-cache  # RWX PVC
   steps:
     - name: build
-      image: miget/migetpacks:latest
+      image: lyngbak/lyngpacks:latest
       securityContext:
         privileged: true
       volumeMounts:

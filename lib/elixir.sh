@@ -1,5 +1,5 @@
 #!/bin/bash
-# Elixir/Phoenix build support for migetpacks
+# Elixir/Phoenix build support for lyngpacks
 
 # Get Docker images for Elixir builds
 # Sets: BUILD_IMAGE, RUNTIME_IMAGE

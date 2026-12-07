@@ -5,7 +5,7 @@ description: "Complete reference for all configuration options"
 
 ## Builder Configuration
 
-These environment variables control how migetpacks builds your application.
+These environment variables control how Lyngpacks builds your application.
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
@@ -59,7 +59,7 @@ Set these variables when your `Dockerfile` pulls a base image from a private reg
 | `EXTERNAL_REGISTRY_USERNAME` | No | - | Username (or token name where the provider uses it as the username, e.g., `AWS` for ECR). |
 | `EXTERNAL_REGISTRY_PASSWORD` | No | - | Password or read-only access token. Read-only tokens are recommended. |
 
-All three must be present for the login step to run. Login failure is logged and non-fatal — the FROM-pull error then surfaces during `docker build`, matching the DHI block's behaviour.
+All three must be present for the login step to run. Login failure is logged and non-fatal, the FROM-pull error then surfaces during `docker build`, matching the DHI block's behaviour.
 
 ### Example
 
@@ -71,18 +71,18 @@ docker run --rm \
   -e EXTERNAL_REGISTRY_USERNAME=my-user \
   -e EXTERNAL_REGISTRY_PASSWORD=$DOCKERHUB_TOKEN \
   -e OUTPUT_IMAGE=myapp:latest \
-  miget/migetpacks:latest-alpine
+  lyngbak/lyngpacks:latest-alpine
 ```
 
 ## Custom Environment Variables
 
 For build provenance variables (`MIGET_GIT_COMMIT`, etc.) see [Build Metadata](/configuration/build-metadata).
 
-Any environment variable passed to migetpacks that is **not** in the known builder variables list is automatically injected into the generated Dockerfile as an `ENV` statement. This allows you to configure your application's build environment without modifying any configuration files.
+Any environment variable passed to Lyngpacks that is **not** in the known builder variables list is automatically injected into the generated Dockerfile as an `ENV` statement. This allows you to configure your application's build environment without modifying any configuration files.
 
 ### How It Works
 
-1. You pass an environment variable to the migetpacks container (e.g., `-e NODE_OPTIONS="--max-old-space-size=4096"`)
+1. You pass an environment variable to the Lyngpacks container (e.g., `-e NODE_OPTIONS="--max-old-space-size=4096"`)
 2. The builder checks whether it matches any known builder variable pattern
 3. If it does not match, it is added to the generated Dockerfile as an `ENV` instruction
 4. The variable becomes available during both the build and runtime stages
@@ -93,7 +93,7 @@ docker run --rm \
   -e OUTPUT_IMAGE=my-app:latest \
   -e NODE_OPTIONS="--max-old-space-size=4096" \
   -e VITE_API_URL="https://api.example.com" \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 The generated Dockerfile will include:
@@ -151,9 +151,9 @@ The following categories of variables are **never** passed through to the Docker
 
 ### Build-arg name requirements
 
-App environment variables reach the build through the platform's `BUILD_VARS` envelope and are projected as Docker build args (`--build-arg` flags and generated `ARG` lines). Build args — like shell variables and Dockerfile `ARG`/`ENV` keys — must be **POSIX identifiers** (IEEE Std 1003.1 §8.1): a letter or underscore followed by letters, digits, or underscores, i.e. `^[A-Za-z_][A-Za-z0-9_]*$`.
+App environment variables reach the build through the platform's `BUILD_VARS` envelope and are projected as Docker build args (`--build-arg` flags and generated `ARG` lines). Build args, like shell variables and Dockerfile `ARG`/`ENV` keys, must be **POSIX identifiers** (IEEE Std 1003.1 §8.1): a letter or underscore followed by letters, digits, or underscores, i.e. `^[A-Za-z_][A-Za-z0-9_]*$`.
 
-Keys that don't satisfy this rule — for example dotted settings such as `discovery.seed_hosts` (used by Elasticsearch and other JVM apps) — are **skipped from the build-arg projection and logged**. They are still delivered to the running container as ordinary environment variables; they simply cannot be build args, because `ARG discovery.seed_hosts` is not a valid Dockerfile instruction.
+Keys that don't satisfy this rule, for example dotted settings such as `discovery.seed_hosts` (used by Elasticsearch and other JVM apps), are **skipped from the build-arg projection and logged**. They are still delivered to the running container as ordinary environment variables; they simply cannot be build args, because `ARG discovery.seed_hosts` is not a valid Dockerfile instruction.
 
 - **Runtime env** (Compose Specification, permissive): keys are preserved verbatim.
 - **Build args** (POSIX / Docker `ARG`): only identifier-safe keys are projected; the rest are runtime-only.

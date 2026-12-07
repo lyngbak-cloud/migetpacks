@@ -1,5 +1,5 @@
 #!/bin/bash
-# Kotlin (Gradle) build support for migetpacks
+# Kotlin (Gradle) build support for lyngpacks
 
 # Get Docker images for Kotlin builds
 # Sets: BUILD_IMAGE, RUNTIME_IMAGE

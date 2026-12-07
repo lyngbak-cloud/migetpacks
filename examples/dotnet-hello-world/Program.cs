@@ -69,7 +69,7 @@ app.MapGet("/", (HttpContext context) =>
     <div class="container">
         <img src="/logo.png" alt="Miget" class="logo">
         <h1>Hello, {{name}}!</h1>
-        <p class="greeting">Welcome to .NET application built by Migetpacks</p>
+        <p class="greeting">Welcome to .NET application built by Lyngpacks</p>
         <div class="info-card">
             <div class="info-row">
                 <span class="info-label">Runtime</span>
@@ -84,7 +84,7 @@ app.MapGet("/", (HttpContext context) =>
                 <span class="info-value">{{System.Runtime.InteropServices.RuntimeInformation.OSDescription}}</span>
             </div>
         </div>
-        <span class="badge">Built with Migetpacks</span>
+        <span class="badge">Built with Lyngpacks</span>
     </div>
 </body>
 </html>

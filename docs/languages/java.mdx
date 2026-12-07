@@ -1,11 +1,11 @@
 ---
 title: "Java"
-description: "Build and deploy Java applications with migetpacks using Maven or Gradle."
+description: "Build and deploy Java applications with Lyngpacks using Maven or Gradle."
 ---
 
 ## Detection
 
-migetpacks detects a Java application when any of the following files are present in the project root:
+Lyngpacks detects a Java application when any of the following files are present in the project root:
 
 - `pom.xml` (Maven)
 - `build.gradle` (Gradle, Groovy DSL)
@@ -37,7 +37,7 @@ Legacy version formats are normalized for Docker image compatibility:
 
 ### Build Tool Detection
 
-migetpacks automatically detects the build tool:
+Lyngpacks automatically detects the build tool:
 
 | File Present | Build Tool | Build Image |
 |-------------|-----------|-------------|
@@ -46,7 +46,7 @@ migetpacks automatically detects the build tool:
 
 ### Gradle Wrapper
 
-If `gradlew` is present in the project root, migetpacks uses the Gradle Wrapper instead of the system Gradle for correct version compatibility.
+If `gradlew` is present in the project root, Lyngpacks uses the Gradle Wrapper instead of the system Gradle for correct version compatibility.
 
 ### Generated Dockerfile
 
@@ -163,7 +163,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-java-app:latest \
   -e USE_DHI=true \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ## Example
@@ -173,7 +173,7 @@ docker run --rm \
   -v /path/to/java-app:/workspace/source \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-java-app:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### With build cache
@@ -185,5 +185,5 @@ docker run --rm \
   -v /tmp/build-cache:/cache \
   -e OUTPUT_IMAGE=my-java-app:latest \
   -e BUILD_CACHE_DIR=/cache \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```

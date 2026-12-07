@@ -5,7 +5,7 @@ description: "Build and deploy Python applications with pip or uv, including Dja
 
 ## Detection
 
-migetpacks detects Python when any of these files are present in your project root:
+Lyngpacks detects Python when any of these files are present in your project root:
 
 - `requirements.txt`
 - `setup.py`
@@ -29,7 +29,7 @@ Version constraints are normalized for Docker compatibility (e.g., `>=3.13` beco
 
 ## Build Process
 
-migetpacks generates a multi-stage Dockerfile with virtualenv isolation:
+Lyngpacks generates a multi-stage Dockerfile with virtualenv isolation:
 
 ### Standard pip/pipenv/poetry
 
@@ -69,7 +69,7 @@ ENV PYTHONUNBUFFERED=1
 
 ### uv Projects
 
-When `uv.lock` is present, migetpacks uses the `uv` package manager natively:
+When `uv.lock` is present, Lyngpacks uses the `uv` package manager natively:
 
 ```dockerfile
 # Builder stage
@@ -106,7 +106,7 @@ ENV PATH="/app/.venv/bin:$PATH"
 
 ### Dependency Detection
 
-migetpacks automatically detects database and XML libraries from your dependency files and installs the required system packages:
+Lyngpacks automatically detects database and XML libraries from your dependency files and installs the required system packages:
 
 | Python Package | System Package |
 |---------------|---------------|
@@ -184,7 +184,7 @@ docker run --rm \
   -v /path/to/app:/workspace/source \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-python-app:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### With Custom Options
@@ -197,5 +197,5 @@ docker run --rm \
   -e PYTHON_VERSION=3.13 \
   -e RUN_COMMAND="gunicorn myapp.wsgi:application --bind 0.0.0.0:5000" \
   -e USE_DHI=true \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```

@@ -1,14 +1,14 @@
-.PHONY: help build build-alpine push push-alpine test test-detect test-build-vars test-build-meta test-inject-env test-build-retry test-nodejs test-python test-go test-rust test-dotnet clean install
+.PHONY: help build build-alpine push push-alpine test test-detect test-build-vars test-build-meta test-inject-env test-build-retry test-branding test-nodejs test-python test-go test-rust test-dotnet clean install
 
 # Variables
-REGISTRY ?= miget
-IMAGE_NAME ?= migetpacks
+REGISTRY ?= lyngbak
+IMAGE_NAME ?= lyngpacks
 IMAGE_TAG ?= 0.0.284
 PLATFORMS ?= linux/amd64,linux/arm64
 FULL_IMAGE = $(REGISTRY)/$(IMAGE_NAME):$(IMAGE_TAG)
 
 help:
-	@echo "migetpacks - Auto-detecting Buildpacks for Container Images"
+	@echo "lyngpacks - Auto-detecting Buildpacks for Container Images"
 	@echo ""
 	@echo "Available targets:"
 	@echo "  make build                - Build the builder container image"
@@ -73,6 +73,10 @@ test-build-retry:
 	@echo "Running registry retry tests..."
 	./test/test-build-retry.sh
 
+test-branding:
+	@echo "Running branding tests..."
+	./test/test-branding.sh
+
 test-nodejs:
 	@echo "Testing Node.js build..."
 	docker run --rm \
@@ -118,7 +122,7 @@ test-dotnet:
 		-e OUTPUT_IMAGE=test-dotnet:latest \
 		$(FULL_IMAGE)
 
-test: test-detect test-generate-secret test-build-vars test-build-meta test-inject-env test-build-retry
+test: test-detect test-generate-secret test-build-vars test-build-meta test-inject-env test-build-retry test-branding
 	@echo "All tests passed ✓"
 
 clean:

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Lyngbak icon">
+  <rect width="32" height="32" rx="5" fill="#faf9f7"/>
+  <g transform="translate(16 16) scale(1) translate(-16 -15.5)">
+    <g transform="translate(-3 -18.8) scale(0.38)"><path fill="#371b53" d="M43 109 C44.5 102 45 94 45 87 Q45 84 42 84 C36 84 27 77 23 65 Q22 62 25.5 62 C34 62.5 44 66 48.5 71.5 Q50 74 51.5 71.5 C56 66 66 62 74.5 62 Q78 62 77 65 C73 77 64 84 58 84 Q55 84 55 87 C55 94 55.5 102 57 109 Z"/></g>
+    <rect x="4" y="24" width="24" height="2" rx="1" fill="#371b53"/>
+  </g>
+</svg>

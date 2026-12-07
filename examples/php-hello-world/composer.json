@@ -1,6 +1,6 @@
 {
   "name": "miget/php-hello-world",
-  "description": "A sample PHP app for Migetpacks",
+  "description": "A sample PHP app for Lyngpacks",
   "type": "project",
   "require": {
     "php": ">=8.2",

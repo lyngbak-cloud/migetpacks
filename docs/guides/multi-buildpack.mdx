@@ -5,7 +5,7 @@ description: "Combine multiple language runtimes in a single build for applicati
 
 ## Overview
 
-migetpacks supports multi-buildpack builds for applications that require multiple language runtimes. For example, a Ruby on Rails app that uses Node.js for asset compilation, or a Python app with a Node.js frontend build step.
+Lyngpacks supports multi-buildpack builds for applications that require multiple language runtimes. For example, a Ruby on Rails app that uses Node.js for asset compilation, or a Python app with a Node.js frontend build step.
 
 ## How It Works
 
@@ -32,7 +32,7 @@ RUN npm install && npm run build
 
 ## Automatic Detection
 
-migetpacks automatically adds Node.js as a secondary buildpack when:
+Lyngpacks automatically adds Node.js as a secondary buildpack when:
 - The primary language is **not** Node.js
 - A `package.json` file exists in the project root
 
@@ -52,7 +52,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-app:latest \
   -e BUILDPACKS=ruby,python,nodejs \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 <Steps>
@@ -123,7 +123,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=registry.io/my-app:latest \
   -e BUILDPACKS=ruby,python,nodejs \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ## Runtime Container
@@ -166,4 +166,4 @@ You can also specify buildpacks via `app.json`:
 }
 ```
 
-migetpacks maps Heroku buildpack names to its internal language identifiers (e.g., `heroku/ruby` becomes `ruby`).
+Lyngpacks maps Heroku buildpack names to its internal language identifiers (e.g., `heroku/ruby` becomes `ruby`).

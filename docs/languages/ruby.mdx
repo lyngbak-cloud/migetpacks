@@ -5,7 +5,7 @@ description: "Build and deploy Ruby and Rails applications with native gem suppo
 
 ## Detection
 
-migetpacks detects Ruby when any of these files are present in your project root:
+Lyngpacks detects Ruby when any of these files are present in your project root:
 
 - `Gemfile`
 - `Rakefile`
@@ -26,7 +26,7 @@ The `ruby-` prefix is automatically stripped (e.g., `ruby-3.2.0` becomes `3.2.0`
 
 ## Build Process
 
-migetpacks generates a multi-stage Dockerfile with bundler layer caching:
+Lyngpacks generates a multi-stage Dockerfile with bundler layer caching:
 
 ```dockerfile
 # Builder stage
@@ -63,7 +63,7 @@ COPY --from=builder /build /app
 
 ### Dependency Detection
 
-migetpacks inspects your `Gemfile` and `Gemfile.lock` to install the correct system libraries:
+Lyngpacks inspects your `Gemfile` and `Gemfile.lock` to install the correct system libraries:
 
 | Gem | Build Package | Runtime Package |
 |-----|--------------|----------------|
@@ -84,7 +84,7 @@ If your `Gemfile` references local gems with `path:` options, those directories 
 
 ### Rails Asset Precompilation
 
-If your project has a `Rakefile` and either `app/assets/` or `app/javascript/` directories, migetpacks automatically:
+If your project has a `Rakefile` and either `app/assets/` or `app/javascript/` directories, Lyngpacks automatically:
 
 1. Sets `RAILS_ENV=production`, `SECRET_KEY_BASE_DUMMY=1`, and a dummy `DATABASE_URL`
 2. Runs `bundle exec rake assets:precompile`
@@ -183,7 +183,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-rails-app:latest \
   -e BUILDPACKS=ruby,nodejs \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 See the [Multi-Buildpack guide](/guides/multi-buildpack) for more details.
@@ -195,7 +195,7 @@ docker run --rm \
   -v /path/to/app:/workspace/source \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-ruby-app:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### With Custom Options
@@ -209,5 +209,5 @@ docker run --rm \
   -e RAILS_MASTER_KEY=abc123 \
   -e BUNDLE_WITHOUT="development test" \
   -e USE_DHI=true \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```

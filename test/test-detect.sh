@@ -293,7 +293,7 @@ run_tests() {
 
 # Main
 main() {
-  echo -e "${YELLOW}migetpacks Detect Test Suite${NC}\n"
+  echo -e "${YELLOW}lyngpacks Detect Test Suite${NC}\n"
 
   setup_fixtures
   run_tests

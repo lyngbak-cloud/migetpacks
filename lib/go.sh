@@ -1,5 +1,5 @@
 #!/bin/bash
-# Go build support for migetpacks
+# Go build support for lyngpacks
 
 # Get Docker images for Go builds
 # Sets: BUILD_IMAGE, RUNTIME_IMAGE

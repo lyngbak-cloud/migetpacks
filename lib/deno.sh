@@ -1,5 +1,5 @@
 #!/bin/bash
-# Deno build support for migetpacks
+# Deno build support for lyngpacks
 
 # Get Docker images for Deno builds
 # Sets: BUILD_IMAGE, RUNTIME_IMAGE

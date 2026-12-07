@@ -1,5 +1,5 @@
 #!/bin/bash
-# Rust build support for migetpacks
+# Rust build support for lyngpacks
 
 # Get Docker images for Rust builds
 # Sets: BUILD_IMAGE, RUNTIME_IMAGE

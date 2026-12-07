@@ -1,4 +1,4 @@
-# migetpacks - Auto-detecting buildpacks for container images (Alpine variant)
+# lyngpacks - Auto-detecting buildpacks for container images (Alpine variant)
 # Built by miget.com - https://miget.com
 # Uses miget/container-os:latest-alpine which comes with dockerd out of the box
 

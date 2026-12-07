@@ -1,6 +1,6 @@
 # Elixir Example
 
-A simple Elixir HTTP server for testing migetpacks.
+A simple Elixir HTTP server for testing lyngpacks.
 
 ## Build
 
@@ -12,7 +12,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v ~/.docker/config.json:/root/.docker/config.json:ro \
   -e OUTPUT_IMAGE=elixir-example:local \
-  miget/migetpacks:local
+  lyngbak/lyngpacks:local
 ```
 
 ### Standard Build (Mac)
@@ -23,7 +23,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=elixir-example:local \
   -e ARCH=arm64 \
-  miget/migetpacks:local
+  lyngbak/lyngpacks:local
 ```
 
 > **Note:** Elixir does not support DHI (Docker Hardened Images) as there is no DHI Elixir image available.

@@ -1,9 +1,9 @@
 apiVersion: shipwright.io/v1beta1
 kind: ClusterBuildStrategy
 metadata:
-  name: migetpacks
+  name: lyngpacks
   labels:
-    app: migetpacks
+    app: lyngpacks
     version: v1
 spec:
   volumes:
@@ -19,7 +19,7 @@ spec:
                 storage: 15Gi
   steps:
     - name: build-and-push
-      image: miget/migetpacks:latest
+      image: lyngbak/lyngpacks:latest
       imagePullPolicy: Always
       volumeMounts:
         - name: results

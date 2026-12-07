@@ -1,11 +1,11 @@
-# migetpacks
+# Lyngpacks
 
-**Auto-detecting buildpacks for container images** - automatically detects your language, version, and builds optimized container images using official upstream Docker images.
+**Auto-detecting buildpacks for container images.** Lyngpacks (formerly Migetpacks) detects your language and version and builds an optimized container image from official upstream Docker images.
 
-Built by [miget.com](https://miget.com) - Unlimited apps, one price.
+Built by [Lyngbak (formerly Miget)](https://lyngbak.com). Docs: [lyngpacks.com](https://lyngpacks.com).
 
-[![License](https://img.shields.io/badge/license-O'Saasy-blue.svg)](https://github.com/migetapp/migetpacks/blob/main/LICENSE)
-[![Docker Image](https://img.shields.io/badge/docker-miget%2Fmigetpacks-blue)](https://hub.docker.com/r/miget/migetpacks)
+[![License](https://img.shields.io/badge/license-O'Saasy-blue.svg)](https://github.com/lyngbak-cloud/lyngpacks/blob/main/LICENSE)
+[![Docker Image](https://img.shields.io/badge/docker-lyngbak%2Flyngpacks-blue)](https://hub.docker.com/r/lyngbak/lyngpacks)
 
 ## Features
 
@@ -22,7 +22,7 @@ Built by [miget.com](https://miget.com) - Unlimited apps, one price.
 - **Docker Desktop** (macOS/Windows) or **Docker Engine** (Linux)
 - **BuildKit enabled** (default in Docker Desktop 4.0+)
 
-migetpacks runs Docker-in-Docker using BuildKit for optimized multi-stage builds. It requires access to the Docker socket (`/var/run/docker.sock`).
+lyngpacks runs Docker-in-Docker using BuildKit for optimized multi-stage builds. It requires access to the Docker socket (`/var/run/docker.sock`).
 
 ```bash
 # Verify Docker is running
@@ -42,7 +42,7 @@ docker run --rm \
   -v /path/to/your/app:/workspace/source \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-app:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 
 # Run your app
 docker run -p 5000:5000 my-app:latest
@@ -80,7 +80,7 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build and push with migetpacks
+      - name: Build and push with lyngpacks
         run: |
           docker run --rm \
             -v ${{ github.workspace }}:/workspace/source:ro \
@@ -88,7 +88,7 @@ jobs:
             -v /home/runner/.docker/config.json:/root/.docker/config.json:ro \
             -e OUTPUT_IMAGE=ghcr.io/${{ github.repository }}:${{ github.sha }} \
             -e CACHE_IMAGE=ghcr.io/${{ github.repository }}:cache \
-            miget/migetpacks:latest
+            lyngbak/lyngpacks:latest
 ```
 
 ### GitHub Actions (Self-hosted runners)
@@ -116,16 +116,16 @@ jobs:
           username: ${{ secrets.REGISTRY_USERNAME }}
           password: ${{ secrets.REGISTRY_PASSWORD }}
 
-      - name: Build and push with migetpacks
+      - name: Build and push with lyngpacks
         run: |
           docker run --rm \
             -v ${{ github.workspace }}:/workspace/source:ro \
             -v /var/run/docker.sock:/var/run/docker.sock \
             -v $HOME/.docker/config.json:/root/.docker/config.json:ro \
-            -v /var/cache/migetpacks:/cache \
+            -v /var/cache/lyngpacks:/cache \
             -e OUTPUT_IMAGE=registry.example.com/my-app:${{ github.sha }} \
             -e BUILD_CACHE_DIR=/cache \
-            miget/migetpacks:latest
+            lyngbak/lyngpacks:latest
 ```
 
 **Cache options:**
@@ -197,7 +197,7 @@ jobs:
 When the app's Dockerfile pulls a base image from a private registry (e.g.
 `FROM private.example.com/team/base-image:tag`), set these vars on the app
 to log the builder in before the build runs. Same names as documented at
-[docs.miget.com/deployments/registry-credentials](https://docs.miget.com/deployments/registry-credentials).
+[docs.lyngbak.com/deployments/registry-credentials](https://docs.lyngbak.com/deployments/registry-credentials).
 Read directly from the environment, or extracted from `BUILD_VARS` (the
 JSON envelope the platform uses to ship app vars into the build).
 
@@ -209,7 +209,7 @@ JSON envelope the platform uses to ship app vars into the build).
 
 ### Custom Build Environment Variables
 
-Any environment variable passed to migetpacks that is **not** a known configuration variable will be automatically injected into the generated Dockerfile as `ENV` statements. This allows you to pass custom build-time settings without modifying migetpacks.
+Any environment variable passed to lyngpacks that is **not** a known configuration variable will be automatically injected into the generated Dockerfile as `ENV` statements. This allows you to pass custom build-time settings without modifying lyngpacks.
 
 ```bash
 # Pass NODE_OPTIONS to increase heap size for large builds
@@ -218,7 +218,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-app:latest \
   -e NODE_OPTIONS="--max-old-space-size=4096" \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 
 # Pass multiple custom variables
 docker run --rm \
@@ -228,7 +228,7 @@ docker run --rm \
   -e NODE_OPTIONS="--max-old-space-size=4096" \
   -e VITE_API_URL="https://api.example.com" \
   -e MY_BUILD_FLAG="true" \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 **Common use cases:**
@@ -289,7 +289,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-rails-app:latest \
   -e BUILDPACKS=ruby,nodejs \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ## Docker Hardened Images
@@ -302,7 +302,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-app:latest \
   -e USE_DHI=true \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 DHI images are distroless (no shell, no apt-get) with minimal attack surface.
@@ -325,14 +325,14 @@ docker run --rm \
   -e USE_DHI=true \
   -e DHI_USERNAME="$DHI_USERNAME" \
   -e DHI_PASSWORD="$DHI_PASSWORD" \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ## Dockerfile & Compose Support
 
 ### Custom Dockerfile
 
-migetpacks prioritizes its optimized builds for known languages. A `Dockerfile` is only used as a **fallback** when no supported language is detected. To force your Dockerfile, use `LANGUAGE=dockerfile`:
+lyngpacks prioritizes its optimized builds for known languages. A `Dockerfile` is only used as a **fallback** when no supported language is detected. To force your Dockerfile, use `LANGUAGE=dockerfile`:
 
 ```bash
 # Force Dockerfile mode (recommended when you have both language files and Dockerfile)
@@ -341,14 +341,14 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-app:latest \
   -e LANGUAGE=dockerfile \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 
 # Fallback behavior (uses Dockerfile only if no language detected)
 docker run --rm \
   -v ./my-app:/workspace/source \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-app:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 
 # Use custom Dockerfile path
 docker run --rm \
@@ -356,7 +356,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-app:latest \
   -e DOCKERFILE_PATH=docker/Dockerfile.prod \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### Docker Compose
@@ -378,7 +378,7 @@ docker run --rm \
   -v ./my-project:/workspace/source \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=ghcr.io/user/myproject:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 # Builds: ghcr.io/user/myproject-api:latest, ghcr.io/user/myproject-web:latest
 
 # Force compose mode
@@ -387,7 +387,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=ghcr.io/user/myproject:latest \
   -e LANGUAGE=compose \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ## Monorepo Support
@@ -400,7 +400,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e PROJECT_PATH=services/api \
   -e OUTPUT_IMAGE=my-api:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ## Build Caching
@@ -416,7 +416,7 @@ docker run --rm \
   -v /path/to/cache:/cache \
   -e OUTPUT_IMAGE=my-app:latest \
   -e BUILD_CACHE_DIR=/cache \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### Registry Cache
@@ -429,12 +429,12 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=ghcr.io/user/my-app:latest \
   -e CACHE_IMAGE=ghcr.io/user/my-app-cache \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ## Private Registry Authentication
 
-When pushing to private registries, migetpacks needs access to your Docker credentials. Since migetpacks runs inside a container, you must mount the Docker config directory.
+When pushing to private registries, lyngpacks needs access to your Docker credentials. Since lyngpacks runs inside a container, you must mount the Docker config directory.
 
 ### Docker
 
@@ -442,13 +442,13 @@ When pushing to private registries, migetpacks needs access to your Docker crede
 # Log in to your registry first
 docker login registry.example.com
 
-# Mount the docker config so migetpacks can push
+# Mount the docker config so lyngpacks can push
 docker run --rm \
   -v ./my-app:/workspace/source \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v ~/.docker/config.json:/root/.docker/config.json:ro \
   -e OUTPUT_IMAGE=registry.example.com/my-app:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### GitHub Actions
@@ -461,7 +461,7 @@ docker run --rm \
     username: ${{ secrets.REGISTRY_USERNAME }}
     password: ${{ secrets.REGISTRY_PASSWORD }}
 
-- name: Build and push with migetpacks
+- name: Build and push with lyngpacks
   run: |
     docker run --rm \
       -v ${{ github.workspace }}:/workspace/source:ro \
@@ -469,7 +469,7 @@ docker run --rm \
       -v /home/runner/.docker/config.json:/root/.docker/config.json:ro \
       -e OUTPUT_IMAGE=registry.example.com/my-app:${{ github.sha }} \
       -e CACHE_IMAGE=registry.example.com/my-app:cache \
-      miget/migetpacks:latest
+      lyngbak/lyngpacks:latest
 ```
 
 **Key points:**
@@ -489,7 +489,7 @@ docker run --rm \
   -v /tmp/results:/output \
   -e OUTPUT_IMAGE=my-app:latest \
   -e RESULT_FILE=/output/result.json \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 
 cat /tmp/results/result.json
 ```
@@ -506,7 +506,7 @@ cat /tmp/results/result.json
 
 ## Examples
 
-Working examples for all languages in [`examples/`](https://github.com/migetapp/migetpacks/tree/main/examples):
+Working examples for all languages in [`examples/`](https://github.com/lyngbak-cloud/lyngpacks/tree/main/examples):
 
 - `nodejs-example`, `deno-example`, `bun-example`
 - `python-example`, `ruby-example`, `php-hello-world`
@@ -532,8 +532,8 @@ make test-go
 
 ## About
 
-migetpacks is built by [miget.com](https://miget.com) - unlimited apps, one price. We use migetpacks to build customer apps with zero configuration.
+Lyngpacks is built by [Lyngbak](https://lyngbak.com), where it builds every app pushed to the platform.
 
 ## License
 
-O'Saasy License (Modified for Cloud/PaaS) - see [LICENSE](https://github.com/migetapp/migetpacks/blob/main/LICENSE) for details.
+O'Saasy License (Modified for Cloud/PaaS) - see [LICENSE](https://github.com/lyngbak-cloud/lyngpacks/blob/main/LICENSE) for details.

@@ -5,7 +5,7 @@ description: "Build and deploy Go applications as statically-linked binaries wit
 
 ## Detection
 
-migetpacks detects Go when any of these files are present in your project root:
+Lyngpacks detects Go when any of these files are present in your project root:
 
 - `go.mod`
 - `Godeps/Godeps.json`
@@ -24,7 +24,7 @@ Go version is resolved in this order:
 
 ## Build Process
 
-migetpacks generates a multi-stage Dockerfile that produces a static binary:
+Lyngpacks generates a multi-stage Dockerfile that produces a static binary:
 
 ```dockerfile
 # Builder stage
@@ -86,7 +86,7 @@ RUN go build -ldflags="-s -w" -o /build/bin/ ./cmd/...
 
 ### Build Hooks
 
-migetpacks supports pre- and post-compile hooks:
+Lyngpacks supports pre- and post-compile hooks:
 
 - `bin/go-pre-compile` - Runs before `go build`
 - `bin/go-post-compile` - Runs after `go build`
@@ -168,7 +168,7 @@ docker run --rm \
   -v /path/to/app:/workspace/source \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-go-app:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### With Custom Options
@@ -182,7 +182,7 @@ docker run --rm \
   -e GO_LINKER_SYMBOL=main.version \
   -e GO_LINKER_VALUE=1.2.3 \
   -e USE_DHI=true \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### Multi-Binary Project
@@ -193,7 +193,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=registry.io/app:v1 \
   -e RUN_COMMAND="./bin/api" \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 With `// +heroku install ./cmd/api ./cmd/worker` in `go.mod`, both binaries are available at `/app/bin/api` and `/app/bin/worker`.

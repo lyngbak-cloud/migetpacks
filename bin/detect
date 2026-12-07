@@ -271,7 +271,7 @@ detect_language() {
   # for asset compilation but are NOT Node.js apps
   #
   # Dockerfile detection is LAST because:
-  # - migetpacks generates optimized multi-stage builds for known languages
+  # - lyngpacks generates optimized multi-stage builds for known languages
   # - Users can force Dockerfile with LANGUAGE=dockerfile if needed
 
   # Explicit overrides take priority - user knows what they want
