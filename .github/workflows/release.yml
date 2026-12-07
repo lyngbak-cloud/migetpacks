@@ -13,6 +13,8 @@ on:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     # Skip commits made by this workflow
     if: "!contains(github.event.head_commit.message, '[skip ci]')"
 
@@ -79,18 +81,6 @@ jobs:
           build-args: |
             MIGETPACKS_VERSION=${{ steps.version.outputs.version }}
 
-      - name: Login to Docker Hub as lyngbak
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.LYNGBAK_DOCKERHUB_USERNAME }}
-          password: ${{ secrets.LYNGBAK_DOCKERHUB_TOKEN }}
-
-      - name: Publish the same images as lyngbak/lyngpacks
-        run: |
-          for tag in "${{ steps.version.outputs.version }}" latest "${{ steps.version.outputs.version }}-alpine" latest-alpine; do
-            docker buildx imagetools create -t "lyngbak/lyngpacks:${tag}" "miget/migetpacks:${tag}"
-          done
-
       - name: Bump version in Makefile
         run: |
           VERSION="${{ steps.version.outputs.version }}"
@@ -111,3 +101,25 @@ jobs:
           git commit -m "Bump version to $(grep '^IMAGE_TAG' Makefile | sed 's/IMAGE_TAG ?= //') [skip ci]"
           git tag "v${VERSION}"
           git push origin main --tags
+
+  publish-lyngbak:
+    needs: release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub as lyngbak
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.LYNGBAK_DOCKERHUB_USERNAME }}
+          password: ${{ secrets.LYNGBAK_DOCKERHUB_TOKEN }}
+
+      - name: Publish the same images as lyngbak/lyngpacks
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          for tag in "${VERSION}" latest "${VERSION}-alpine" latest-alpine; do
+            docker buildx imagetools create -t "lyngbak/lyngpacks:${tag}" "miget/migetpacks:${tag}"
+          done

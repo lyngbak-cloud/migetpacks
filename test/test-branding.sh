@@ -47,12 +47,32 @@ for tag in 'miget/migetpacks:${{ steps.version.outputs.version }}' 'miget/migetp
 done
 
 mirror='docker buildx imagetools create -t "lyngbak/lyngpacks:${tag}" "miget/migetpacks:${tag}"'
-tags='for tag in "${{ steps.version.outputs.version }}" latest "${{ steps.version.outputs.version }}-alpine" latest-alpine; do'
+tags='for tag in "${VERSION}" latest "${VERSION}-alpine" latest-alpine; do'
 if grep -q -F "$mirror" .github/workflows/release.yml && grep -q -F "$tags" .github/workflows/release.yml; then
   echo -e "${GREEN}PASSED${NC} release copies all four tags to lyngbak/lyngpacks"
 else
   echo -e "${RED}FAILED${NC} release does not copy all four tags to lyngbak/lyngpacks"
   FAILED=1
+fi
+
+copy_job=$(sed -n '/^  publish-lyngbak:/,$p' .github/workflows/release.yml)
+if echo "$copy_job" | grep -q -F 'needs: release' \
+   && echo "$copy_job" | grep -q -F "$mirror" \
+   && echo "$copy_job" | grep -q -F 'VERSION: ${{ needs.release.outputs.version }}' \
+   && grep -q -F 'version: ${{ steps.version.outputs.version }}' .github/workflows/release.yml; then
+  echo -e "${GREEN}PASSED${NC} the copy runs in its own job after the release job"
+else
+  echo -e "${RED}FAILED${NC} the copy does not run in its own job after the release job"
+  FAILED=1
+fi
+
+old_site=$(grep -n -F 'miget.com' README.md || true)
+if [ -n "$old_site" ]; then
+  echo -e "${RED}FAILED${NC} old site link in README.md:"
+  echo "$old_site"
+  FAILED=1
+else
+  echo -e "${GREEN}PASSED${NC} no old site link in README.md"
 fi
 
 exit $FAILED

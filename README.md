@@ -532,7 +532,7 @@ make test-go
 
 ## About
 
-lyngpacks is built by [miget.com](https://miget.com) - unlimited apps, one price. We use lyngpacks to build customer apps with zero configuration.
+Lyngpacks is built by [Lyngbak](https://lyngbak.com), where it builds every app pushed to the platform.
 
 ## License
 
