@@ -1,16 +1,16 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "name": "migetpacks",
-  "description": "Migetpacks - zero-config container builds for any language. Open-source buildpack tool that produces optimized OCI images without writing a Dockerfile.",
+  "name": "Lyngpacks (formerly Migetpacks)",
+  "description": "Lyngpacks (formerly Migetpacks): auto-detecting buildpacks for container images, by Lyngbak (formerly Miget). Builds optimized OCI images from source without a Dockerfile.",
   "theme": "mint",
   "colors": {
-    "primary": "#7C3AED",
-    "light": "#A78BFA",
-    "dark": "#5B21B6"
+    "primary": "#371b53",
+    "light": "#5e3a85",
+    "dark": "#371b53"
   },
   "logo": {
-    "light": "/logo/packs-icon.svg",
-    "dark": "/logo/packs-icon.svg"
+    "light": "/logo/lyngpacks-lockup-small-color.svg",
+    "dark": "/logo/lyngpacks-lockup-small-color.svg"
   },
   "favicon": "/favicon.ico",
   "css": "/public/custom.css",
@@ -28,7 +28,12 @@
         "groups": [
           {
             "group": "Getting Started",
-            "pages": ["introduction", "quickstart", "how-it-works", "contributing"]
+            "pages": [
+              "introduction",
+              "quickstart",
+              "how-it-works",
+              "contributing"
+            ]
           },
           {
             "group": "Guides",
@@ -73,9 +78,18 @@
             ]
           },
           {
+            "group": "Static sites",
+            "pages": [
+              "static/index",
+              "static/quickstart",
+              "static/generators",
+              "static/configuration"
+            ]
+          },
+          {
             "group": "Deploying",
             "pages": [
-              "deploying/miget",
+              "deploying/lyngbak",
               "deploying/shipwright",
               "deploying/kubernetes",
               "deploying/self-hosted-runners"
@@ -97,26 +111,48 @@
     "prompt": "Search documentation..."
   },
   "appearance": {
-    "default": "dark"
+    "default": "light",
+    "strict": true
   },
   "navbar": {
     "links": [
       {
         "label": "Docker Hub",
-        "href": "https://hub.docker.com/r/miget/migetpacks"
+        "href": "https://hub.docker.com/r/lyngbak/lyngpacks"
       }
     ],
     "primary": {
       "type": "github",
-      "href": "https://github.com/migetapp/migetpacks"
+      "href": "https://github.com/lyngbak-cloud/lyngpacks"
     }
   },
   "footer": {
     "socials": {
-      "website": "https://miget.com",
+      "website": "https://lyngbak.com",
       "x": "https://x.com/miget_com",
-      "github": "https://github.com/migetapp",
+      "github": "https://github.com/lyngbak-cloud",
       "linkedin": "https://www.linkedin.com/company/miget-inc"
     }
+  },
+  "fonts": {
+    "heading": {
+      "family": "DM Sans",
+      "source": "/fonts/DMSans-latin-var.woff2",
+      "format": "woff2"
+    },
+    "body": {
+      "family": "DM Sans",
+      "source": "/fonts/DMSans-latin-var.woff2",
+      "format": "woff2"
+    }
+  },
+  "redirects": [
+    {
+      "source": "/deploying/miget",
+      "destination": "/deploying/lyngbak"
+    }
+  ],
+  "styling": {
+    "codeblocks": "dark"
   }
 }

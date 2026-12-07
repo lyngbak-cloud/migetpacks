@@ -1,5 +1,5 @@
 #!/bin/bash
-# Python build support for migetpacks
+# Python build support for lyngpacks
 
 # Get Docker images for Python builds
 # Sets: BUILD_IMAGE, RUNTIME_IMAGE

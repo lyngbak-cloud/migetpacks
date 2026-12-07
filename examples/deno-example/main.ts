@@ -71,7 +71,7 @@ const html = (name: string) => `<!DOCTYPE html>
     <div class="container">
         <img src="/logo.png" alt="Miget" class="logo">
         <h1>Hello, ${escapeHtml(name)}!</h1>
-        <p class="greeting">Welcome to Deno application built by Migetpacks</p>
+        <p class="greeting">Welcome to Deno application built by Lyngpacks</p>
         <div class="info-card">
             <div class="info-row">
                 <span class="info-label">Runtime</span>
@@ -90,7 +90,7 @@ const html = (name: string) => `<!DOCTYPE html>
                 <span class="info-value">${Deno.version.v8}</span>
             </div>
         </div>
-        <span class="badge">Built with Migetpacks</span>
+        <span class="badge">Built with Lyngpacks</span>
     </div>
 </body>
 </html>`;

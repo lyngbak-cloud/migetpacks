@@ -1,5 +1,5 @@
 #!/bin/bash
-# migetpacks entrypoint
+# lyngpacks entrypoint
 # Starts supervisord (dockerd, etc.) then runs the build
 
 set -e

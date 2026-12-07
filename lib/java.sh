@@ -1,5 +1,5 @@
 #!/bin/bash
-# Java (Maven/Gradle) build support for migetpacks
+# Java (Maven/Gradle) build support for lyngpacks
 
 # Get Docker images for Java builds
 # Sets: BUILD_IMAGE, RUNTIME_IMAGE

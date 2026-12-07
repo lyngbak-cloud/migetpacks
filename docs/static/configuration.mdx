@@ -1,0 +1,60 @@
+---
+title: "Configuration"
+description: "Environment variables and the static.json manifest for Lyngpacks Static"
+---
+
+## Build Configuration
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `GENERATOR` | No | auto-detected | Force specific generator (see values below) |
+| `BUILD_COMMAND` | No | generator default | Override default build command |
+| `OUTPUT_SUBDIR` | No | generator default | Override output subdirectory |
+| `PROJECT_PATH` | No | none | Subdirectory for monorepo builds |
+| `ARCH` | No | `x86_64` | Target architecture (`x86_64`, `arm64`) |
+| `RESULT_FILE` | No | none | Path to write build results JSON |
+| `CUSTOM_DATA` | No | none | Custom JSON data to include in results |
+
+## S3 upload
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `S3_BUCKET` | No | none | S3 bucket name |
+| `S3_ENDPOINT` | No | none | S3 endpoint URL |
+| `S3_ACCESS_KEY` | No | none | S3 access key |
+| `S3_SECRET_KEY` | No | none | S3 secret key |
+| `S3_PREFIX` | No | none | Optional prefix within bucket |
+
+## Build variables
+
+Any environment variable that starts with `BUILD_VAR_` is passed to the build with the prefix removed:
+
+```bash
+docker run --rm \
+  -v ./my-site:/workspace/source:ro \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v $(pwd)/output:/workspace/output \
+  -e BUILD_VAR_API_URL=https://api.example.com \
+  lyngbak/lyngpacks-static:latest
+```
+
+The build sees `API_URL=https://api.example.com`.
+
+<Warning>
+Build variables are baked into the static output. Do not pass secrets this way.
+</Warning>
+
+## static.json
+
+A project can commit a `static.json` file to the repository root instead of setting variables:
+
+```json
+{
+  "generator": "hugo",
+  "build_command": "hugo --gc --minify",
+  "output_dir": "public",
+  "project_path": "site"
+}
+```
+
+All fields are optional. Environment variables (`GENERATOR`, `BUILD_COMMAND`, `OUTPUT_SUBDIR`, `PROJECT_PATH`) win over the manifest, and the manifest wins over detection. `GENERATOR=auto` counts as unset, so a `generator` in the manifest still applies.

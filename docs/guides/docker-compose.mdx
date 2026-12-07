@@ -5,11 +5,11 @@ description: "Build multi-service applications from Docker Compose files, with e
 
 ## Overview
 
-migetpacks supports Docker Compose files for building multi-service applications. When a compose file is detected, all services with a `build` section are built and pushed to the registry as separate images.
+Lyngpacks supports Docker Compose files for building multi-service applications. When a compose file is detected, all services with a `build` section are built and pushed to the registry as separate images.
 
 ## Detection Priority
 
-migetpacks looks for compose files in the following order:
+Lyngpacks looks for compose files in the following order:
 
 <Steps>
   <Step title="COMPOSE_FILE environment variable">
@@ -30,7 +30,7 @@ migetpacks looks for compose files in the following order:
 </Steps>
 
 <Note>
-If none of these files are found, migetpacks falls back to standard language detection and single-image build.
+If none of these files are found, Lyngpacks falls back to standard language detection and single-image build.
 </Note>
 
 ## Image Naming
@@ -99,7 +99,7 @@ docker run --rm \
   -v /path/to/my-project:/workspace/source:ro \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=registry.io/myapp:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### Build Output
@@ -120,7 +120,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=registry.io/myapp:latest \
   -e COMPOSE_FILE=docker-compose.prod.yaml \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ```bash Staging Compose
@@ -129,13 +129,13 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=registry.io/myapp:staging \
   -e COMPOSE_FILE=docker-compose.staging.yaml \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 </CodeGroup>
 
 ## Compose File Syntax
 
-migetpacks supports both the full and shorthand `build` syntax:
+Lyngpacks supports both the full and shorthand `build` syntax:
 
 <Tabs>
   <Tab title="Full Syntax">
@@ -190,7 +190,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=registry.io/myapp:latest \
   -e CACHE_IMAGE=registry.io/myapp:buildcache \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ## CI/CD Example
@@ -224,7 +224,7 @@ jobs:
             -v ${{ github.workspace }}:/workspace/source:ro \
             -v /var/run/docker.sock:/var/run/docker.sock \
             -e OUTPUT_IMAGE=your-registry.io/myapp:${{ github.sha }} \
-            miget/migetpacks:latest
+            lyngbak/lyngpacks:latest
 ```
 
 This produces:

@@ -3,7 +3,7 @@ title: "How It Works"
 description: "Detection → Version → Dockerfile → Build"
 ---
 
-migetpacks builds your application in four phases. Each phase is handled by a dedicated script inside the builder container.
+Lyngpacks builds your application in four phases. Each phase is handled by a dedicated script inside the builder container.
 
 ```mermaid
 graph LR
@@ -50,7 +50,7 @@ The `bin/detect` script scans your source directory for language-specific marker
 </Tabs>
 
 <Info>
-  If a `Dockerfile` is present, migetpacks uses it directly instead of generating one. Set `LANGUAGE` explicitly to override this behavior.
+  If a `Dockerfile` is present, Lyngpacks uses it directly instead of generating one. Set `LANGUAGE` explicitly to override this behavior.
 </Info>
 
 ## Phase 2: Version Detection
@@ -94,7 +94,7 @@ The `bin/build` script generates an optimized multi-stage Dockerfile using the d
 
 ### Example: Node.js Application
 
-For a Node.js app with version `20` detected from `.nvmrc`, migetpacks generates:
+For a Node.js app with version `20` detected from `.nvmrc`, Lyngpacks generates:
 
 ```dockerfile
 # Stage 1: Builder
@@ -149,7 +149,7 @@ docker run --rm \
   -e OUTPUT_IMAGE=my-app:local \
   -e NODE_OPTIONS="--max-old-space-size=4096" \
   -e NEXT_PUBLIC_API_URL="https://api.example.com" \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 These become `ENV` statements in the generated Dockerfile, available at both build time and runtime.
@@ -186,7 +186,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=registry.io/my-app:latest \
   -e CACHE_IMAGE=registry.io/my-app:cache \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ```bash Shared Package Cache
@@ -196,7 +196,7 @@ docker run --rm \
   -v /tmp/build-cache:/cache \
   -e OUTPUT_IMAGE=my-app:local \
   -e BUILD_CACHE_DIR=/cache \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ```bash No Cache (Fresh Build)
@@ -205,7 +205,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-app:local \
   -e NO_CACHE=true \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 </CodeGroup>

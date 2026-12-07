@@ -5,7 +5,7 @@ description: "Build and deploy Bun applications with optimized dependency cachin
 
 ## Detection
 
-migetpacks detects Bun when any of these signals are present:
+Lyngpacks detects Bun when any of these signals are present:
 
 | Priority | Signal |
 |----------|--------|
@@ -31,7 +31,7 @@ Bun version is resolved in this order:
 
 ## Build Process
 
-migetpacks generates a multi-stage Dockerfile optimized for Bun:
+Lyngpacks generates a multi-stage Dockerfile optimized for Bun:
 
 ```dockerfile
 # Builder stage
@@ -116,7 +116,7 @@ Use `CACHE_IMAGE` to push/pull BuildKit inline cache layers to a registry for cr
 | Runtime | `dhi.io/bun:{version}` |
 
 <Warning>
-DHI images for Bun are only available starting from version 1.3.6. If your project uses an older version, migetpacks will fall back to the standard `oven/bun` images.
+DHI images for Bun are only available starting from version 1.3.6. If your project uses an older version, Lyngpacks will fall back to the standard `oven/bun` images.
 </Warning>
 
 The `-dev` variant includes a shell for building. The runtime image is distroless with no shell, providing a minimal attack surface.
@@ -128,7 +128,7 @@ docker run --rm \
   -v /path/to/app:/workspace/source \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-bun-app:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### With Custom Options
@@ -141,5 +141,5 @@ docker run --rm \
   -e BUN_VERSION=1.3.4 \
   -e BUILD_COMMAND="bun run build:prod" \
   -e USE_DHI=true \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```

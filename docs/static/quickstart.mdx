@@ -1,0 +1,52 @@
+---
+title: "Quickstart"
+description: "Build a static site with Lyngpacks Static and Docker"
+---
+
+## Requirements
+
+- Docker Desktop (macOS, Windows) or Docker Engine (Linux)
+- BuildKit enabled, which is the default in current Docker releases
+
+Lyngpacks Static starts the generator's build container through the Docker socket, so the socket must be mounted.
+
+## Build a site
+
+<Steps>
+  <Step title="Pull the image">
+    ```bash
+    docker pull lyngbak/lyngpacks-static:latest
+    ```
+  </Step>
+  <Step title="Build">
+    ```bash
+    docker run --rm \
+      -v /path/to/your/site:/workspace/source:ro \
+      -v /var/run/docker.sock:/var/run/docker.sock \
+      -v $(pwd)/output:/workspace/output \
+      lyngbak/lyngpacks-static:latest
+    ```
+    The static files are written to `./output`.
+  </Step>
+  <Step title="Preview">
+    ```bash
+    docker run --rm -p 8080:80 -v $(pwd)/output:/usr/share/nginx/html:ro nginx:alpine
+    ```
+  </Step>
+</Steps>
+
+## Build and upload to S3
+
+```bash
+docker run --rm \
+  -v ./my-site:/workspace/source:ro \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v $(pwd)/output:/workspace/output \
+  -e S3_BUCKET=my-static-bucket \
+  -e S3_ENDPOINT=https://s3.example.com \
+  -e S3_ACCESS_KEY=xxx \
+  -e S3_SECRET_KEY=yyy \
+  lyngbak/lyngpacks-static:latest
+```
+
+See [configuration](/static/configuration) for every variable.

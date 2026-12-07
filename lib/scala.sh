@@ -1,5 +1,5 @@
 #!/bin/bash
-# Scala (sbt) build support for migetpacks
+# Scala (sbt) build support for lyngpacks
 
 # Get Docker images for Scala builds
 # Sets: BUILD_IMAGE, RUNTIME_IMAGE

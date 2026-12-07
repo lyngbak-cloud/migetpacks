@@ -1,11 +1,11 @@
 ---
 title: "Kubernetes"
-description: "Running migetpacks as Kubernetes Jobs"
+description: "Running Lyngpacks as Kubernetes Jobs"
 ---
 
 ## Overview
 
-You can run migetpacks as a Kubernetes Job for one-off or scheduled builds without needing the full Shipwright framework. This approach gives you direct control over the build process while still leveraging Kubernetes for orchestration.
+You can run Lyngpacks as a Kubernetes Job for one-off or scheduled builds without needing the full Shipwright framework. This approach gives you direct control over the build process while still leveraging Kubernetes for orchestration.
 
 ## Kubernetes Job
 
@@ -25,7 +25,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: build
-          image: miget/migetpacks:latest
+          image: lyngbak/lyngpacks:latest
           securityContext:
             privileged: true  # Required for Docker-in-Docker
           env:
@@ -51,7 +51,7 @@ spec:
 ```
 
 <Note>
-The `privileged: true` security context is required because migetpacks uses Docker-in-Docker (DinD) internally to build images.
+The `privileged: true` security context is required because Lyngpacks uses Docker-in-Docker (DinD) internally to build images.
 </Note>
 
 ## Build Cache with PVC
@@ -123,7 +123,7 @@ Reference it in your Job:
 ```yaml
 containers:
   - name: build
-    image: miget/migetpacks:latest
+    image: lyngbak/lyngpacks:latest
     envFrom:
       - configMapRef:
           name: build-config
@@ -152,7 +152,7 @@ Mount it as a Docker config file:
 ```yaml
 containers:
   - name: build
-    image: miget/migetpacks:latest
+    image: lyngbak/lyngpacks:latest
     env:
       - name: DOCKER_CONFIG
         value: /docker-config
@@ -198,7 +198,7 @@ Use an init container pattern or a sidecar to process build results. Here is an 
 ```yaml
 containers:
   - name: build
-    image: miget/migetpacks:latest
+    image: lyngbak/lyngpacks:latest
     # ... build configuration ...
 
   - name: notify
@@ -243,7 +243,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: build
-          image: miget/migetpacks:latest
+          image: lyngbak/lyngpacks:latest
           securityContext:
             privileged: true
           envFrom:

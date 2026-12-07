@@ -5,7 +5,7 @@ description: "Build and deploy Node.js applications with automatic package manag
 
 ## Detection
 
-migetpacks detects Node.js when any of these files are present in your project root:
+Lyngpacks detects Node.js when any of these files are present in your project root:
 
 - `package.json`
 - `package-lock.json`
@@ -25,7 +25,7 @@ The package manager is detected from lockfiles first, then from the `packageMana
 | 5 | `package.json` exists (no lockfile) | npm |
 
 <Warning>
-If multiple lockfiles are detected (e.g., both `yarn.lock` and `package-lock.json`), migetpacks will warn you and use the highest-priority lockfile. Remove unused lockfiles to avoid confusion.
+If multiple lockfiles are detected (e.g., both `yarn.lock` and `package-lock.json`), Lyngpacks will warn you and use the highest-priority lockfile. Remove unused lockfiles to avoid confusion.
 </Warning>
 
 ## Version Detection
@@ -48,7 +48,7 @@ Version constraints are normalized for Docker compatibility:
 
 ## Build Process
 
-migetpacks generates a multi-stage Dockerfile optimized for layer caching:
+Lyngpacks generates a multi-stage Dockerfile optimized for layer caching:
 
 ```dockerfile
 # Builder stage
@@ -150,7 +150,7 @@ docker run --rm \
   -v /path/to/app:/workspace/source \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-node-app:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### With Custom Options
@@ -164,12 +164,12 @@ docker run --rm \
   -e BUILD_COMMAND="npm run build:prod" \
   -e NODE_OPTIONS="--max-old-space-size=4096" \
   -e USE_DHI=true \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### Environment Variables
 
-Any environment variable not recognized by migetpacks is automatically injected into the generated Dockerfile. Common Node.js variables:
+Any environment variable not recognized by Lyngpacks is automatically injected into the generated Dockerfile. Common Node.js variables:
 
 - `NODE_OPTIONS` - Node.js runtime options (e.g., `--max-old-space-size=4096`)
 - `VITE_*` - Vite build-time variables

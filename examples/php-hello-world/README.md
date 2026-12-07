@@ -1,6 +1,6 @@
 # PHP Hello World
 
-A simple PHP HTTP server for testing migetpacks.
+A simple PHP HTTP server for testing lyngpacks.
 
 ## Build
 
@@ -12,7 +12,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v ~/.docker/config.json:/root/.docker/config.json:ro \
   -e OUTPUT_IMAGE=php-hello-world:local \
-  miget/migetpacks:local
+  lyngbak/lyngpacks:local
 ```
 
 ### Standard Build (Mac)
@@ -23,7 +23,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=php-hello-world:local \
   -e ARCH=arm64 \
-  miget/migetpacks:local
+  lyngbak/lyngpacks:local
 ```
 
 > **Note:** PHP uses FrankenPHP which does not support DHI (Docker Hardened Images).

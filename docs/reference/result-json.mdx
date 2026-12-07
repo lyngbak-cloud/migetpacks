@@ -5,7 +5,7 @@ description: "Build output schema reference"
 
 ## Overview
 
-When `RESULT_FILE` is set, migetpacks writes a JSON file containing build metadata after every build. This file is used by post-build steps (e.g., deployment pipelines, notification services) to determine build status and access image information.
+When `RESULT_FILE` is set, Lyngpacks writes a JSON file containing build metadata after every build. This file is used by post-build steps (e.g., deployment pipelines, notification services) to determine build status and access image information.
 
 <Note>
 The builder always exits with code 0 to ensure post-build steps (like Shipwright callbacks or sidecar containers) always execute. Check the `status` field in the result JSON to determine if the build actually succeeded or failed.

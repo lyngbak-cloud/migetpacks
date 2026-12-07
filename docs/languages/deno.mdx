@@ -5,14 +5,14 @@ description: "Build and deploy Deno applications with automatic entry point dete
 
 ## Detection
 
-migetpacks detects Deno when any of these files are present in your project root:
+Lyngpacks detects Deno when any of these files are present in your project root:
 
 - `deno.json`
 - `deno.jsonc`
 - `deno.lock`
 
 <Note>
-Deno detection takes priority over Node.js. If both `deno.json` and `package.json` exist, migetpacks will detect Deno as the primary language.
+Deno detection takes priority over Node.js. If both `deno.json` and `package.json` exist, Lyngpacks will detect Deno as the primary language.
 </Note>
 
 ## Version Detection
@@ -29,7 +29,7 @@ Deno version is resolved in this order:
 
 ## Build Process
 
-migetpacks generates a Dockerfile that caches dependencies separately from source code:
+Lyngpacks generates a Dockerfile that caches dependencies separately from source code:
 
 ```dockerfile
 FROM denoland/deno:2.6.1 AS builder
@@ -105,7 +105,7 @@ Deno does not use BuildKit cache mounts since dependency caching is handled thro
 | Runtime | `dhi.io/deno:{version}` |
 
 <Warning>
-DHI images for Deno are only available starting from version 2.6.4. If your project uses an older version, migetpacks will fall back to the standard `denoland/deno` images.
+DHI images for Deno are only available starting from version 2.6.4. If your project uses an older version, Lyngpacks will fall back to the standard `denoland/deno` images.
 </Warning>
 
 The DHI runtime image runs as the `deno` user (non-root) and is distroless with no shell.
@@ -117,7 +117,7 @@ docker run --rm \
   -v /path/to/app:/workspace/source \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-deno-app:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### With Custom Options
@@ -130,5 +130,5 @@ docker run --rm \
   -e DENO_VERSION=2.6.1 \
   -e RUN_COMMAND="deno run --allow-all server.ts" \
   -e USE_DHI=true \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```

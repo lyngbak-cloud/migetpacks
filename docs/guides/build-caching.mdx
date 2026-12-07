@@ -5,7 +5,7 @@ description: "Speed up builds with registry-based caching, shared package manage
 
 ## Overview
 
-migetpacks supports three complementary caching strategies that work together to minimize build times:
+Lyngpacks supports three complementary caching strategies that work together to minimize build times:
 
 1. **Registry-based BuildKit cache** (`CACHE_IMAGE`) - stores build layers in a container registry
 2. **Shared package manager cache** (`BUILD_CACHE_DIR`) - persists dependency downloads on a shared volume
@@ -21,7 +21,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=registry.io/my-app:latest \
   -e CACHE_IMAGE=registry.io/my-app:buildcache \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### Cache Mode
@@ -89,7 +89,7 @@ docker run --rm \
   -v /persistent-cache:/cache \
   -e OUTPUT_IMAGE=registry.io/my-app:latest \
   -e BUILD_CACHE_DIR=/cache \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### Cache Directories by Language
@@ -118,7 +118,7 @@ spec:
         claimName: build-cache  # RWX PVC
   buildSteps:
     - name: build
-      image: miget/migetpacks:latest
+      image: lyngbak/lyngpacks:latest
       volumeMounts:
         - name: build-cache
           mountPath: /cache
@@ -179,14 +179,14 @@ docker run --rm \
   -e CACHE_MODE=max \
   -e BUILD_CACHE_DIR=/cache \
   -e REGISTRY_MIRROR=https://registry.example.io/mirror \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 This gives you:
 - **Registry cache**: BuildKit layers cached remotely (works across machines)
-- **Package cache**: Dependency downloads cached locally (fastest for reinstalls)
-- **Layer cache**: Docker layer ordering optimized (fastest for source-only changes)
-- **Registry mirror**: Base image pulls from local cache (fastest for image downloads)
+- **Package cache**: Dependency downloads cached locally (speeds up reinstalls)
+- **Layer cache**: Docker layer ordering optimized (speeds up source-only changes)
+- **Registry mirror**: Base image pulls from local cache (speeds up image downloads)
 
 ## Registry Mirror
 

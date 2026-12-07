@@ -1,11 +1,11 @@
 ---
 title: ".NET"
-description: "Build and deploy .NET/C# applications with migetpacks."
+description: "Build and deploy .NET/C# applications with Lyngpacks."
 ---
 
 ## Detection
 
-migetpacks detects a .NET application when any of the following are present:
+Lyngpacks detects a .NET application when any of the following are present:
 
 - `*.sln` or `*.slnx` (solution files, root level)
 - `global.json` (root level)
@@ -25,7 +25,7 @@ The `TargetFramework` value has the `net` prefix stripped (e.g., `net8.0` become
 
 ## Build Process
 
-migetpacks generates a multi-stage Dockerfile using the official .NET SDK and ASP.NET runtime images:
+Lyngpacks generates a multi-stage Dockerfile using the official .NET SDK and ASP.NET runtime images:
 
 ```dockerfile
 # Build stage
@@ -77,7 +77,7 @@ The default run command for .NET applications:
 dotnet MyApp.dll
 ```
 
-migetpacks detects the main DLL from the publish output. Override with `RUN_COMMAND` or a `Procfile`:
+Lyngpacks detects the main DLL from the publish output. Override with `RUN_COMMAND` or a `Procfile`:
 
 ```text
 web: dotnet MyApp.dll --urls http://0.0.0.0:5000
@@ -141,7 +141,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-dotnet-app:latest \
   -e USE_DHI=true \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ## Example
@@ -151,7 +151,7 @@ docker run --rm \
   -v /path/to/dotnet-app:/workspace/source \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-dotnet-app:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### Monorepo with PROJECT_PATH
@@ -162,7 +162,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-api:latest \
   -e PROJECT_PATH=src/MyApi \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### With custom build command
@@ -173,5 +173,5 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-dotnet-app:latest \
   -e BUILD_COMMAND="dotnet publish -c Release -o /build/out" \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```

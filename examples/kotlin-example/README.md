@@ -1,6 +1,6 @@
 # Kotlin Example
 
-A simple Kotlin HTTP server for testing migetpacks.
+A simple Kotlin HTTP server for testing lyngpacks.
 
 ## Build
 
@@ -12,7 +12,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v ~/.docker/config.json:/root/.docker/config.json:ro \
   -e OUTPUT_IMAGE=kotlin-example:local \
-  miget/migetpacks:local
+  lyngbak/lyngpacks:local
 ```
 
 ### DHI Build (Mac with Docker Desktop)
@@ -29,7 +29,7 @@ docker run --rm \
   -e USE_DHI=true \
   -e DHI_USERNAME="$DHI_USERNAME" \
   -e DHI_PASSWORD="$DHI_PASSWORD" \
-  miget/migetpacks:local
+  lyngbak/lyngpacks:local
 ```
 
 ## Run

@@ -1,5 +1,5 @@
 #!/bin/bash
-# PHP build support for migetpacks
+# PHP build support for lyngpacks
 
 # Get Docker images for PHP builds
 # Sets: BUILD_IMAGE, RUNTIME_IMAGE

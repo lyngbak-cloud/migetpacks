@@ -5,7 +5,7 @@ description: "Build and deploy Rust applications with optimized dependency cachi
 
 ## Detection
 
-migetpacks detects Rust when any of these files are present in your project root:
+Lyngpacks detects Rust when any of these files are present in your project root:
 
 - `Cargo.toml`
 - `Cargo.lock`
@@ -23,7 +23,7 @@ Rust version is resolved in this order:
 
 ## Build Process
 
-migetpacks generates a multi-stage Dockerfile with an optimized dependency caching strategy:
+Lyngpacks generates a multi-stage Dockerfile with an optimized dependency caching strategy:
 
 ```dockerfile
 # Builder stage
@@ -150,7 +150,7 @@ docker run --rm \
   -v /path/to/app:/workspace/source \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-rust-app:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### With Custom Options
@@ -163,7 +163,7 @@ docker run --rm \
   -e RUSTUP_TOOLCHAIN=1.80.0 \
   -e BUILD_COMMAND="cargo build --release --features production" \
   -e USE_DHI=true \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### Workspace Project
@@ -174,5 +174,5 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=registry.io/api:v1 \
   -e RUN_COMMAND="./app" \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```

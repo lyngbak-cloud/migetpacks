@@ -1,11 +1,11 @@
 ---
 title: "Scala"
-description: "Build and deploy Scala applications with migetpacks using sbt."
+description: "Build and deploy Scala applications with Lyngpacks using sbt."
 ---
 
 ## Detection
 
-migetpacks detects a Scala application when any of the following are present in the project root:
+Lyngpacks detects a Scala application when any of the following are present in the project root:
 
 - `build.sbt`
 - `build.sc`
@@ -50,7 +50,7 @@ Supported Java versions: 8, 11, 17, 21.
 
 ## Build Process
 
-migetpacks uses the official `sbtscala/scala-sbt` Docker image which includes sbt, Scala, and the JDK:
+Lyngpacks uses the official `sbtscala/scala-sbt` Docker image which includes sbt, Scala, and the JDK:
 
 ```dockerfile
 # Build stage
@@ -83,7 +83,7 @@ COPY --from=builder --chown=1000:1000 /build /app
 
 ### Framework Detection
 
-migetpacks detects the application type and adjusts the build accordingly:
+Lyngpacks detects the application type and adjusts the build accordingly:
 
 | Detection | Build Command | Output |
 |-----------|--------------|--------|
@@ -171,7 +171,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-scala-app:latest \
   -e USE_DHI=true \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ## Example
@@ -181,7 +181,7 @@ docker run --rm \
   -v /path/to/scala-app:/workspace/source \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-scala-app:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### Play Framework app
@@ -192,5 +192,5 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-play-app:latest \
   -e RUN_COMMAND="target/universal/stage/bin/myapp -Dhttp.port=5000" \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```

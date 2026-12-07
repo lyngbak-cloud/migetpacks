@@ -5,7 +5,7 @@ description: "Define process types with Procfile for web servers, workers, and o
 
 ## Overview
 
-migetpacks supports Procfiles for defining process types in your application. A Procfile declares the commands used to run different process types (web server, background workers, scheduled tasks, etc.).
+Lyngpacks supports Procfiles for defining process types in your application. A Procfile declares the commands used to run different process types (web server, background workers, scheduled tasks, etc.).
 
 ## Procfile Format
 
@@ -26,7 +26,7 @@ clock: bundle exec clockwork clock.rb
 
 ## Process Priority
 
-migetpacks determines the main process command using the following priority order:
+Lyngpacks determines the main process command using the following priority order:
 
 <Steps>
   <Step title="RUN_COMMAND environment variable">
@@ -118,7 +118,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=registry.io/my-app:latest \
   -e RUN_COMMAND="bundle exec puma -p 5000 -w 4" \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 <Note>
@@ -149,7 +149,7 @@ web: bundle exec puma -p 5000
 ```
 
 ```bash Custom port
-# Set PORT=8080 when running migetpacks
+# Set PORT=8080 when running lyngpacks
 web: node server.js --port $PORT
 ```
 </CodeGroup>

@@ -1,7 +1,7 @@
 {
   "name": "bun-example",
   "version": "1.0.0",
-  "description": "Bun Hello World for Migetpacks",
+  "description": "Bun Hello World for Lyngpacks",
   "scripts": {
     "start": "bun run index.ts"
   }

@@ -74,7 +74,7 @@ object Main extends IOApp.Simple:
     <div class="container">
         <img src="/logo.png" alt="Miget" class="logo">
         <h1>Hello, ${escapeHtml(name)}!</h1>
-        <p class="greeting">Welcome to Scala application built by Migetpacks</p>
+        <p class="greeting">Welcome to Scala application built by Lyngpacks</p>
         <div class="info-card">
             <div class="info-row">
                 <span class="info-label">Runtime</span>
@@ -89,7 +89,7 @@ object Main extends IOApp.Simple:
                 <span class="info-value">${System.getProperty("java.version")}</span>
             </div>
         </div>
-        <span class="badge">Built with Migetpacks</span>
+        <span class="badge">Built with Lyngpacks</span>
     </div>
 </body>
 </html>"""

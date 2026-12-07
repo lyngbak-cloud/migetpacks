@@ -3,7 +3,7 @@ title: "app.json"
 description: "Application manifest support"
 ---
 
-migetpacks supports `app.json` as an application manifest file. This file defines environment variables, process formation, deployment scripts, and buildpack configuration for your application.
+Lyngpacks supports `app.json` as an application manifest file. This file defines environment variables, process formation, deployment scripts, and buildpack configuration for your application.
 
 ## Supported Fields
 
@@ -98,7 +98,7 @@ The `scripts` field defines lifecycle hooks that run at specific points during d
 
 ## Buildpacks
 
-The `buildpacks` field maps to migetpacks language support. Heroku-style buildpack URLs are automatically translated to migetpacks language identifiers.
+The `buildpacks` field maps to Lyngpacks language support. Heroku-style buildpack URLs are automatically translated to Lyngpacks language identifiers.
 
 ```json
 {
@@ -111,7 +111,7 @@ The `buildpacks` field maps to migetpacks language support. Heroku-style buildpa
 
 ### Buildpack URL Mapping
 
-| Buildpack URL | migetpacks Language |
+| Buildpack URL | Lyngpacks Language |
 |---------------|-------------------|
 | `heroku/nodejs` | `nodejs` |
 | `heroku/ruby` | `ruby` |
@@ -168,7 +168,7 @@ The `addons` field declares service dependencies for your application. Each addo
 | Property | Description |
 |----------|-------------|
 | `plan` | The addon plan identifier (e.g., `heroku-postgresql:hobby-dev`) |
-| `as` | Attachment alias — overrides the default config var prefix |
+| `as` | Attachment alias. Overrides the default config var prefix |
 | `options` | Provider-specific configuration options |
 
 <Note>

@@ -5,7 +5,7 @@ description: "Build specific services or packages within a monorepo using PROJEC
 
 ## Overview
 
-migetpacks supports monorepo projects through the `PROJECT_PATH` environment variable. This allows you to target a specific subdirectory within your source tree for language detection, version detection, and building.
+Lyngpacks supports monorepo projects through the `PROJECT_PATH` environment variable. This allows you to target a specific subdirectory within your source tree for language detection, version detection, and building.
 
 ## Basic Usage
 
@@ -17,7 +17,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=registry.io/my-api:latest \
   -e PROJECT_PATH=services/api \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 <Note>
@@ -53,7 +53,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=registry.io/my-api:latest \
   -e PROJECT_PATH=services/api \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ```bash Web Frontend (Node.js)
@@ -62,7 +62,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=registry.io/my-web:latest \
   -e PROJECT_PATH=services/web \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ```bash Worker (Python)
@@ -71,7 +71,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=registry.io/my-worker:latest \
   -e PROJECT_PATH=services/worker \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 </CodeGroup>
 
@@ -86,7 +86,7 @@ docker run --rm \
   -e OUTPUT_IMAGE=registry.io/my-api:latest \
   -e PROJECT_PATH=services/api \
   -e DOCKERFILE_PATH=docker/Dockerfile.prod \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 <Note>
@@ -139,7 +139,7 @@ jobs:
             -v /var/run/docker.sock:/var/run/docker.sock \
             -e OUTPUT_IMAGE=your-registry.io/${{ matrix.service.name }}:${{ github.sha }} \
             -e PROJECT_PATH=${{ matrix.service.path }} \
-            miget/migetpacks:latest
+            lyngbak/lyngpacks:latest
 ```
 
 ### Shipwright BuildRun

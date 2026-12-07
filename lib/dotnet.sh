@@ -1,5 +1,5 @@
 #!/bin/bash
-# .NET build support for migetpacks
+# .NET build support for lyngpacks
 
 # Get Docker images for .NET builds
 # Sets: BUILD_IMAGE, RUNTIME_IMAGE

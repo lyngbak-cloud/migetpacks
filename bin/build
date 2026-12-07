@@ -774,7 +774,7 @@ if [ ! -d "$SOURCE_DIR" ]; then
   handle_build_failure 1 "SOURCE_DIR does not exist: $SOURCE_DIR"
 fi
 
-header "Migetpacks Build"
+header "Lyngpacks Build"
 info ""
 info "Output image: $OUTPUT_IMAGE"
 if [ "$TAG_LATEST" = "true" ]; then

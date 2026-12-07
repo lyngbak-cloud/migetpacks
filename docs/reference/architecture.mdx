@@ -1,11 +1,11 @@
 ---
 title: "Architecture"
-description: "How migetpacks builds containers"
+description: "How Lyngpacks builds containers"
 ---
 
 ## Overview
 
-migetpacks is a containerized build runtime that detects your application's language, generates an optimized multi-stage Dockerfile, and builds a production-ready container image. It runs entirely inside a Docker container using Docker-in-Docker (DinD).
+Lyngpacks is a containerized build runtime that detects your application's language, generates an optimized multi-stage Dockerfile, and builds a production-ready container image. It runs entirely inside a Docker container using Docker-in-Docker (DinD).
 
 ## Build Flow
 
@@ -23,7 +23,7 @@ detect → detect-version → generate Dockerfile → buildx build → push
 
 ## Docker-in-Docker (DinD)
 
-migetpacks starts a Docker daemon (`dockerd`) inside its own container. This provides:
+Lyngpacks starts a Docker daemon (`dockerd`) inside its own container. This provides:
 
 - Isolation from the host Docker daemon
 - Control over BuildKit configuration
@@ -92,7 +92,7 @@ CMD ["node", "server.js"]
 
 ## BuildKit Features
 
-migetpacks leverages BuildKit for advanced build capabilities:
+Lyngpacks leverages BuildKit for advanced build capabilities:
 
 ### Cache Mounts
 
@@ -173,7 +173,7 @@ All generated containers run as a non-root user (`miget` uid 1000, or `nonroot` 
 
 ### Read-Only Source Directories
 
-Source code is mounted read-only (`readOnly: true`) when possible. migetpacks copies source to a working directory before building, so the original source is never modified.
+Source code is mounted read-only (`readOnly: true`) when possible. Lyngpacks copies source to a working directory before building, so the original source is never modified.
 
 ### Credential Filtering
 

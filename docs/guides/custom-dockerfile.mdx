@@ -5,7 +5,7 @@ description: "Use your own Dockerfile instead of the auto-generated one for proj
 
 ## Overview
 
-migetpacks prioritizes its optimized multi-stage builds for known languages. A `Dockerfile` in your project is only used as a **fallback** when no supported language is detected. To force migetpacks to use your Dockerfile, set `LANGUAGE=dockerfile` or `DOCKERFILE_PATH`.
+Lyngpacks prioritizes its optimized multi-stage builds for known languages. A `Dockerfile` in your project is only used as a **fallback** when no supported language is detected. To force Lyngpacks to use your Dockerfile, set `LANGUAGE=dockerfile` or `DOCKERFILE_PATH`.
 
 ## Detection Priority
 
@@ -14,15 +14,15 @@ migetpacks prioritizes its optimized multi-stage builds for known languages. A `
     If `DOCKERFILE_PATH` is set, or `LANGUAGE=dockerfile` is specified, your Dockerfile is used immediately.
   </Step>
   <Step title="Language detection">
-    migetpacks checks for supported languages (Ruby, Python, Go, Node.js, etc.) and generates an optimized build.
+    Lyngpacks checks for supported languages (Ruby, Python, Go, Node.js, etc.) and generates an optimized build.
   </Step>
   <Step title="Dockerfile fallback">
-    Only if no supported language is detected, migetpacks falls back to using `Dockerfile` in your project root.
+    Only if no supported language is detected, Lyngpacks falls back to using `Dockerfile` in your project root.
   </Step>
 </Steps>
 
 <Info>
-This priority order ensures you get migetpacks' optimized builds by default. If your project has both `package.json` and `Dockerfile`, migetpacks will detect Node.js and generate its own Dockerfile. Use `LANGUAGE=dockerfile` to override this behavior.
+This priority order ensures you get Lyngpacks' optimized builds by default. If your project has both `package.json` and `Dockerfile`, Lyngpacks will detect Node.js and generate its own Dockerfile. Use `LANGUAGE=dockerfile` to override this behavior.
 </Info>
 
 ## Using DOCKERFILE_PATH
@@ -35,7 +35,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=registry.io/my-app:latest \
   -e DOCKERFILE_PATH=docker/Dockerfile.prod \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 <Note>
@@ -61,7 +61,7 @@ docker run --rm \
   -v /path/to/my-app:/workspace/source:ro \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=registry.io/my-app:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ### Multiple Dockerfiles
@@ -85,7 +85,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=registry.io/my-app:latest \
   -e DOCKERFILE_PATH=docker/Dockerfile.prod \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ```bash Development
@@ -94,7 +94,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-app:dev \
   -e DOCKERFILE_PATH=docker/Dockerfile.dev \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 </CodeGroup>
 
@@ -109,7 +109,7 @@ docker run --rm \
   -e OUTPUT_IMAGE=registry.io/my-service:latest \
   -e PROJECT_PATH=services/api \
   -e DOCKERFILE_PATH=Dockerfile.production \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 This looks for the Dockerfile at `services/api/Dockerfile.production`.
@@ -118,7 +118,7 @@ This looks for the Dockerfile at `services/api/Dockerfile.production`.
 
 ### Custom Base Images
 
-When you need a specific base image not supported by migetpacks:
+When you need a specific base image not supported by Lyngpacks:
 
 ```dockerfile
 FROM my-internal-registry.io/custom-base:latest
@@ -199,16 +199,16 @@ docker run --rm \
   -e DOCKERFILE_PATH=Dockerfile \
   -e CACHE_IMAGE=registry.io/my-app:buildcache \
   -e CACHE_MODE=max \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 <Warning>
 `BUILD_CACHE_DIR` and language-specific BuildKit cache mounts are only available in auto-generated Dockerfiles. If you use a custom Dockerfile, you must manage cache mounts yourself.
 </Warning>
 
-## What migetpacks Still Provides
+## What Lyngpacks Still Provides
 
-Even when using a custom Dockerfile, migetpacks handles:
+Even when using a custom Dockerfile, Lyngpacks handles:
 
 - Building the image with BuildKit
 - Pushing to the target registry (`OUTPUT_IMAGE`)

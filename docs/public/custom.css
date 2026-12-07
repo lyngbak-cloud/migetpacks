@@ -1,24 +1,85 @@
-/* Enlarge logo */
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-latin-var.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  --ink: #111827;
+  --ink2: #4b5068;
+  --surface: #faf9f7;
+  --purple: #371b53;
+  --border-fine: #efeee9;
+  --code-bg: #0b0614;
+}
+
+html,
+body,
+#navbar,
+#sidebar,
+#footer {
+  background-color: var(--surface) !important;
+}
+
+body {
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 400 !important;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
 img.nav-logo {
-  height: 64px !important;
+  height: 26px !important;
   width: auto !important;
 }
 
-/* Add migetpacks text next to logo */
-a[href="/"]:has(img.nav-logo) {
-  display: flex !important;
-  align-items: center;
-  gap: 12px;
+code,
+pre,
+kbd {
+  font-family: "JetBrains Mono", ui-monospace, monospace !important;
 }
 
-a[href="/"]:has(img.nav-logo)::after {
-  content: 'migetpacks';
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: #A78BFA;
+.code-block,
+.code-group {
+  background-color: var(--code-bg) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
 }
 
-/* Hide Mintlify branding link in footer */
+.code-block pre,
+.code-group pre,
+.code-block [data-component-part="code-block-root"],
+.code-group [data-component-part="code-block-root"] {
+  background-color: var(--code-bg) !important;
+}
+
+.eyebrow {
+  display: none !important;
+}
+
+.card {
+  background-color: #ffffff !important;
+  border: 1px solid var(--border-fine) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+.card:hover {
+  border-color: var(--purple) !important;
+}
+
+a.button,
+button[type="submit"],
+#navbar a[href*="github.com"] {
+  border-radius: 4px !important;
+}
+
 a[href*="mintlify.com"] {
   display: none !important;
 }
@@ -27,7 +88,6 @@ footer a[href*="mintlify"] {
   display: none !important;
 }
 
-/* Hide "Powered by" or similar branding text */
 footer [class*="powered"],
 footer [class*="branding"],
 footer div:has(a[href*="mintlify"]) {

@@ -62,7 +62,7 @@ const HTML_TEMPLATE: &str = r#"<!DOCTYPE html>
     <div class="container">
         <img src="/logo.png" alt="Miget" class="logo">
         <h1>Hello, {name}!</h1>
-        <p class="greeting">Welcome to Rust application built by Migetpacks</p>
+        <p class="greeting">Welcome to Rust application built by Lyngpacks</p>
         <div class="info-card">
             <div class="info-row">
                 <span class="info-label">Runtime</span>
@@ -77,7 +77,7 @@ const HTML_TEMPLATE: &str = r#"<!DOCTYPE html>
                 <span class="info-value">{target}</span>
             </div>
         </div>
-        <span class="badge">Built with Migetpacks</span>
+        <span class="badge">Built with Lyngpacks</span>
     </div>
 </body>
 </html>"#;

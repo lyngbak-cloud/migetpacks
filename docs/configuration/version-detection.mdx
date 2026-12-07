@@ -1,9 +1,9 @@
 ---
 title: "Version Detection"
-description: "How migetpacks detects language versions"
+description: "How Lyngpacks detects language versions"
 ---
 
-migetpacks automatically detects the language version for your project by checking environment variables, version files, and project configuration files in a defined priority order. If no version is found, a sensible default is used.
+Lyngpacks automatically detects the language version for your project by checking environment variables, version files, and project configuration files in a defined priority order. If no version is found, a sensible default is used.
 
 ## Detection Priority by Language
 
@@ -145,7 +145,7 @@ Each language checks sources in the order listed below. The first match wins.
 
 ## Version Normalization
 
-migetpacks normalizes version constraints found in project files to Docker-compatible image tags. The following transformations are applied:
+Lyngpacks normalizes version constraints found in project files to Docker-compatible image tags. The following transformations are applied:
 
 ### Prefix Removal
 

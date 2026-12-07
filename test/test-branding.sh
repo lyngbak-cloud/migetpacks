@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+NC='\033[0m'
+
+cd "$ROOT_DIR"
+
+FAILED=0
+
+leftovers=$(git grep -n -i 'migetpacks' -- . ':!docs' ':!test/test-branding.sh' \
+  | grep -v 'MIGETPACKS_VERSION' \
+  | grep -v -E '^\.github/workflows/release\.yml:[0-9]+:.*miget/migetpacks:' \
+  | grep -v -E '^README\.md:[0-9]+:.*formerly Migetpacks' || true)
+
+if [ -n "$leftovers" ]; then
+  echo -e "${RED}FAILED${NC} old product name outside the allow-list:"
+  echo "$leftovers"
+  FAILED=1
+else
+  echo -e "${GREEN}PASSED${NC} no old product name outside the allow-list"
+fi
+
+dashes=$(grep -n -e $'\xe2\x80\x94' -e $'\xe2\x80\x93' README.md || true)
+
+if [ -n "$dashes" ]; then
+  echo -e "${RED}FAILED${NC} long dash in README.md:"
+  echo "$dashes"
+  FAILED=1
+else
+  echo -e "${GREEN}PASSED${NC} no long dash in README.md"
+fi
+
+for tag in 'miget/migetpacks:${{ steps.version.outputs.version }}' 'miget/migetpacks:latest' \
+           'miget/migetpacks:${{ steps.version.outputs.version }}-alpine' 'miget/migetpacks:latest-alpine'; do
+  if grep -q -F -x "            $tag" .github/workflows/release.yml; then
+    echo -e "${GREEN}PASSED${NC} release pushes $tag"
+  else
+    echo -e "${RED}FAILED${NC} release does not push $tag"
+    FAILED=1
+  fi
+done
+
+mirror='docker buildx imagetools create -t "lyngbak/lyngpacks:${tag}" "miget/migetpacks:${tag}"'
+tags='for tag in "${{ steps.version.outputs.version }}" latest "${{ steps.version.outputs.version }}-alpine" latest-alpine; do'
+if grep -q -F "$mirror" .github/workflows/release.yml && grep -q -F "$tags" .github/workflows/release.yml; then
+  echo -e "${GREEN}PASSED${NC} release copies all four tags to lyngbak/lyngpacks"
+else
+  echo -e "${RED}FAILED${NC} release does not copy all four tags to lyngbak/lyngpacks"
+  FAILED=1
+fi
+
+exit $FAILED

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Ruby/Rails build support for migetpacks
+# Ruby/Rails build support for lyngpacks
 
 # Get Docker images for Ruby builds
 # Sets: BUILD_IMAGE, RUNTIME_IMAGE

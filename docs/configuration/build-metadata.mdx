@@ -5,7 +5,7 @@ description: "Git provenance and builder facts emitted on every build"
 
 ## Overview
 
-migetpacks records who built an image and from which commit, then exposes that
+Lyngpacks records who built an image and from which commit, then exposes that
 on four surfaces:
 
 - The `build` block in the [result JSON](/reference/result-json).
@@ -33,7 +33,7 @@ Unknown fields are omitted rather than set to empty strings.
 | `org.opencontainers.image.created` | Build time (ISO 8601) |
 | `com.miget.git.branch` | Branch |
 | `com.miget.git.description` | Commit subject |
-| `com.miget.builder.version` | migetpacks version |
+| `com.miget.builder.version` | Lyngpacks version |
 
 ```bash
 docker inspect my-app:latest --format '{{json .Config.Labels}}'
@@ -50,7 +50,7 @@ docker run --rm my-app:latest cat /.miget/build.json
 
 ## Custom Dockerfile and Compose builds
 
-migetpacks does not modify a Dockerfile it does not own, so it passes the values
+Lyngpacks does not modify a Dockerfile it does not own, so it passes the values
 as build args. Opt in from your Dockerfile:
 
 ```dockerfile

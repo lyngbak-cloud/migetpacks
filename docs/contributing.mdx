@@ -1,9 +1,9 @@
 ---
 title: "Contributing"
-description: "How to develop, test, and contribute to migetpacks."
+description: "How to develop, test, and contribute to Lyngpacks."
 ---
 
-migetpacks is open source and available on [GitHub](https://github.com/migetapp/migetpacks). Contributions are welcome under the [O'Saasy License](https://github.com/migetapp/migetpacks/blob/main/LICENSE).
+Lyngpacks is open source and available on [GitHub](https://github.com/lyngbak-cloud/lyngpacks). Contributions are welcome under the [O'Saasy License](https://github.com/lyngbak-cloud/lyngpacks/blob/main/LICENSE).
 
 ## Prerequisites
 
@@ -67,15 +67,15 @@ make push
 You can test builds locally without pushing to a remote registry:
 
 ```bash
-# Build the migetpacks container
-docker build -t migetpacks:local .
+# Build the lyngpacks container
+docker build -t lyngpacks:local .
 
 # Run a local build (image stays local, won't push)
 docker run --rm \
   -v /path/to/your/app:/workspace/source \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-app:local \
-  migetpacks:local
+  lyngpacks:local
 
 # Test the built image
 docker run --rm -p 5000:5000 my-app:local

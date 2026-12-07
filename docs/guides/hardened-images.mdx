@@ -5,7 +5,7 @@ description: "Build secure, minimal containers using Docker Hardened Images (DHI
 
 ## Overview
 
-Docker Hardened Images (DHI) from `dhi.io` provide secure, CVE-free base images with minimal attack surfaces. When enabled, migetpacks uses DHI images for both the build stage (`-dev` variants with shell) and the runtime stage (distroless, no shell).
+Docker Hardened Images (DHI) from `dhi.io` provide secure, CVE-free base images with minimal attack surfaces. When enabled, Lyngpacks uses DHI images for both the build stage (`-dev` variants with shell) and the runtime stage (distroless, no shell).
 
 ## Enabling DHI
 
@@ -17,7 +17,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=registry.io/my-app:latest \
   -e USE_DHI=true \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ## Registry Authentication
@@ -36,7 +36,7 @@ docker run --rm \
   -e USE_DHI=true \
   -e DHI_USERNAME=$DHI_USERNAME \
   -e DHI_PASSWORD=$DHI_PASSWORD \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 Or create a Docker config file with credentials and mount it:
@@ -56,12 +56,12 @@ Or create a Docker config file with credentials and mount it:
       -v /tmp/docker-config/config.json:/root/.docker/config.json:ro \
       -e OUTPUT_IMAGE=my-app:latest \
       -e USE_DHI=true \
-      miget/migetpacks:latest
+      lyngbak/lyngpacks:latest
 ```
 
 ### Local Development (Docker Desktop)
 
-Docker Desktop on Mac and Windows stores credentials in the system keychain (`credsStore: desktop`), not in `~/.docker/config.json`. When you run `docker login dhi.io`, the credentials are stored in the keychain, but the migetpacks container cannot access them.
+Docker Desktop on Mac and Windows stores credentials in the system keychain (`credsStore: desktop`), not in `~/.docker/config.json`. When you run `docker login dhi.io`, the credentials are stored in the keychain, but the Lyngpacks container cannot access them.
 
 Extract the credentials from the keychain and pass them as environment variables:
 
@@ -79,17 +79,17 @@ docker run --rm \
   -e USE_DHI=true \
   -e DHI_USERNAME="$DHI_USERNAME" \
   -e DHI_PASSWORD="$DHI_PASSWORD" \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 <Tip>
 Add this to your shell profile (`.bashrc` or `.zshrc`) for convenience:
 
 ```bash
-alias migetpacks-dhi='DHI_USERNAME=$(echo "dhi.io" | docker-credential-desktop get | jq -r ".Username") DHI_PASSWORD=$(echo "dhi.io" | docker-credential-desktop get | jq -r ".Secret") docker run --rm -v "$(pwd):/workspace/source:ro" -v /var/run/docker.sock:/var/run/docker.sock -e USE_DHI=true -e DHI_USERNAME="$DHI_USERNAME" -e DHI_PASSWORD="$DHI_PASSWORD"'
+alias lyngpacks-dhi='DHI_USERNAME=$(echo "dhi.io" | docker-credential-desktop get | jq -r ".Username") DHI_PASSWORD=$(echo "dhi.io" | docker-credential-desktop get | jq -r ".Secret") docker run --rm -v "$(pwd):/workspace/source:ro" -v /var/run/docker.sock:/var/run/docker.sock -e USE_DHI=true -e DHI_USERNAME="$DHI_USERNAME" -e DHI_PASSWORD="$DHI_PASSWORD"'
 ```
 
-Then use: `migetpacks-dhi -e OUTPUT_IMAGE=my-app:local miget/migetpacks:latest`
+Then use: `lyngpacks-dhi -e OUTPUT_IMAGE=my-app:local lyngbak/lyngpacks:latest`
 </Tip>
 
 ### Linux
@@ -103,7 +103,7 @@ docker run --rm \
   -v ~/.docker/config.json:/root/.docker/config.json:ro \
   -e OUTPUT_IMAGE=my-app:local \
   -e USE_DHI=true \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 If you're using a credential helper (like `pass` or `secretservice`), extract credentials and pass them as environment variables:
@@ -120,7 +120,7 @@ DHI_PASSWORD=$(echo "dhi.io" | docker-credential-secretservice get | jq -r '.Sec
 
 ### Kubernetes/Shipwright
 
-When running migetpacks in Kubernetes via Shipwright, use an `imagePullSecret` containing your DHI credentials:
+When running Lyngpacks in Kubernetes via Shipwright, use an `imagePullSecret` containing your DHI credentials:
 
 ```yaml
 apiVersion: v1
@@ -191,7 +191,7 @@ docker run --rm \
   -e OUTPUT_IMAGE=registry.io/my-app:latest \
   -e USE_DHI=true \
   -e DHI_MIRROR=https://registry.example.io/dhi-io \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ## Deployment Considerations
@@ -213,7 +213,7 @@ CMD ["node", "server.js", "--port", "5000"]
 </CodeGroup>
 
 <Note>
-Shell variables like `${PORT:-5000}` must be pre-expanded to literal values. migetpacks handles this automatically during Dockerfile generation.
+Shell variables like `${PORT:-5000}` must be pre-expanded to literal values. Lyngpacks handles this automatically during Dockerfile generation.
 </Note>
 
 ### Ruby-Specific Considerations

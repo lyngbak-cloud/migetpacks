@@ -12,23 +12,23 @@ description: "Build your first container in 3 commands"
 ## Build Your First Container
 
 <Steps>
-  <Step title="Pull migetpacks">
-    Download the latest migetpacks image from Docker Hub:
+  <Step title="Pull lyngpacks">
+    Download the latest Lyngpacks image from Docker Hub:
 
     ```bash
-    docker pull miget/migetpacks:latest
+    docker pull lyngbak/lyngpacks:latest
     ```
   </Step>
 
   <Step title="Run a build">
-    Point migetpacks at your application source code. It will auto-detect the language, version, and build configuration:
+    Point Lyngpacks at your application source code. It will auto-detect the language, version, and build configuration:
 
     ```bash
     docker run --rm \
       -v /path/to/your/app:/workspace/source \
       -v /var/run/docker.sock:/var/run/docker.sock \
       -e OUTPUT_IMAGE=my-app:local \
-      miget/migetpacks:latest
+      lyngbak/lyngpacks:latest
     ```
 
     Replace `/path/to/your/app` with the absolute path to your project directory.
@@ -51,7 +51,7 @@ description: "Build your first container in 3 commands"
 
 ## What Happened?
 
-When you ran migetpacks, it performed four steps automatically:
+When you ran Lyngpacks, it performed four steps automatically:
 
 <Steps>
   <Step title="Language Detection">
@@ -78,7 +78,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-app:local \
   -e LANGUAGE=ruby \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ```bash Custom Port
@@ -87,7 +87,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-app:local \
   -e PORT=3000 \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ```bash Custom Run Command
@@ -96,7 +96,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-app:local \
   -e RUN_COMMAND="bundle exec puma -C config/puma.rb" \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ```bash Hardened Images (DHI)
@@ -105,7 +105,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e OUTPUT_IMAGE=my-app:local \
   -e USE_DHI=true \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 </CodeGroup>
@@ -120,7 +120,7 @@ docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v $HOME/.docker/config.json:/root/.docker/config.json:ro \
   -e OUTPUT_IMAGE=registry.io/myorg/my-app:latest \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 ## Next Steps
@@ -133,7 +133,7 @@ docker run --rm \
     Full reference for all configuration options.
   </Card>
   <Card title="GitHub Actions" icon="github" href="/guides/github-actions">
-    Set up migetpacks in your CI/CD pipeline.
+    Set up Lyngpacks in your CI/CD pipeline.
   </Card>
   <Card title="Docker Hardened Images" icon="shield-halved" href="/guides/hardened-images">
     Use distroless, CVE-free base images for production.

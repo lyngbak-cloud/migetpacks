@@ -76,7 +76,7 @@ defmodule ElixirExample.Router do
         <div class="container">
             <img src="/logo.png" alt="Miget" class="logo">
             <h1>Hello, #{name}!</h1>
-            <p class="greeting">Welcome to Elixir application built by Migetpacks</p>
+            <p class="greeting">Welcome to Elixir application built by Lyngpacks</p>
             <div class="info-card">
                 <div class="info-row">
                     <span class="info-label">Runtime</span>
@@ -91,7 +91,7 @@ defmodule ElixirExample.Router do
                     <span class="info-value">#{:erlang.system_info(:otp_release)}</span>
                 </div>
             </div>
-            <span class="badge">Built with Migetpacks</span>
+            <span class="badge">Built with Lyngpacks</span>
         </div>
     </body>
     </html>

@@ -1,4 +1,4 @@
-# Example custom Dockerfile for migetpacks
+# Example custom Dockerfile for lyngpacks
 # This demonstrates using a user-provided Dockerfile instead of auto-detection
 
 FROM node:22-slim

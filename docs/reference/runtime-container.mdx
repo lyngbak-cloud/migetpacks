@@ -5,11 +5,11 @@ description: "Built container configuration"
 
 ## Overview
 
-migetpacks produces optimized runtime containers that run as non-root users by default. The container configuration depends on whether you are using standard images or Docker Hardened Images (DHI).
+Lyngpacks produces optimized runtime containers that run as non-root users by default. The container configuration depends on whether you are using standard images or Docker Hardened Images (DHI).
 
 ## Standard Runtime
 
-When `USE_DHI=false` (default), migetpacks generates containers with the following configuration:
+When `USE_DHI=false` (default), Lyngpacks generates containers with the following configuration:
 
 | Property | Value |
 |----------|-------|
@@ -47,14 +47,14 @@ The default exposed port is `5000`. Override it with the `PORT` environment vari
 docker run --rm \
   -e PORT=3000 \
   -e OUTPUT_IMAGE=my-app:local \
-  miget/migetpacks:latest
+  lyngbak/lyngpacks:latest
 ```
 
 The `PORT` environment variable is set in the generated Dockerfile, so the application can read it at runtime.
 
 ## DHI Runtime (Distroless)
 
-When `USE_DHI=true`, migetpacks uses Docker Hardened Images from dhi.io. These are distroless containers with a minimal attack surface.
+When `USE_DHI=true`, Lyngpacks uses Docker Hardened Images from dhi.io. These are distroless containers with a minimal attack surface.
 
 | Property | Value |
 |----------|-------|
@@ -76,7 +76,7 @@ DHI runtime images have no shell, no package manager, and no common utilities. T
 
 ### Command Transformation
 
-migetpacks automatically transforms commands for distroless:
+Lyngpacks automatically transforms commands for distroless:
 
 | Original | Transformed |
 |----------|-------------|
@@ -90,7 +90,7 @@ When DHI is used, the result JSON includes `"_shell": false` to signal that the 
 
 ## Runtime Cleanup
 
-migetpacks automatically removes unnecessary files from runtime images to reduce size and attack surface.
+Lyngpacks automatically removes unnecessary files from runtime images to reduce size and attack surface.
 
 ### Node.js
 
@@ -198,7 +198,7 @@ docker images my-app:local --format "table {{.Repository}}\t{{.Tag}}\t{{.Size}}"
 
 ### Non-Root by Default
 
-All migetpacks containers run as a non-root user. This provides:
+All Lyngpacks containers run as a non-root user. This provides:
 - Process isolation from the host
 - Prevention of privilege escalation
 - Compliance with Kubernetes Pod Security Standards (restricted profile)
@@ -217,4 +217,4 @@ docker run --rm \
 
 ### No Credentials in Image
 
-migetpacks never includes AWS credentials or other secrets in the built image. The `KNOWN_BUILDER_VARS` filter ensures sensitive variables (like `AWS_ACCESS_KEY_ID`) are excluded from the generated Dockerfile.
+Lyngpacks never includes AWS credentials or other secrets in the built image. The `KNOWN_BUILDER_VARS` filter ensures sensitive variables (like `AWS_ACCESS_KEY_ID`) are excluded from the generated Dockerfile.

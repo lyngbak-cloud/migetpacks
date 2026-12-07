@@ -10,7 +10,7 @@
     <packaging>jar</packaging>
 
     <name>Java Hello World</name>
-    <description>A sample Java app for Migetpacks</description>
+    <description>A sample Java app for Lyngpacks</description>
 
     <properties>
         <maven.compiler.source>21</maven.compiler.source>

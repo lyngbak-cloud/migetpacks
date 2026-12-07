@@ -1,6 +1,6 @@
 {
   "name": "Ruby Example",
-  "description": "Example Ruby/Sinatra application for migetpacks",
+  "description": "Example Ruby/Sinatra application for lyngpacks",
   "env": {
     "RACK_ENV": {
       "value": "production"

@@ -1,0 +1,37 @@
+---
+title: "Lyngpacks Static"
+description: "Lyngpacks Static (formerly staticpacks): auto-detecting buildpacks for static sites, by Lyngbak (formerly Miget)"
+---
+
+Lyngpacks Static detects which static site generator a project uses, builds it with the official upstream Docker image for that generator, and writes the result to an output directory. It can upload the output to an S3-compatible bucket when the build finishes.
+
+```bash
+docker pull lyngbak/lyngpacks-static:latest
+```
+
+## What it does
+
+<CardGroup cols={2}>
+  <Card title="Detects the generator" icon="magnifying-glass" href="/static/generators">
+    More than 30 generators, from Hugo, Astro and Jekyll to Next.js static export.
+  </Card>
+  <Card title="Builds with upstream images" icon="box">
+    The build runs in the generator's own official image, so the toolchain matches what you use locally.
+  </Card>
+  <Card title="Uploads to S3" icon="cloud-arrow-up" href="/static/configuration">
+    Set a bucket and credentials and the output is uploaded after the build.
+  </Card>
+  <Card title="Configured in the repository" icon="file-code" href="/static/configuration">
+    A `static.json` file pins the generator, build command and output directory.
+  </Card>
+</CardGroup>
+
+## Lyngpacks or Lyngpacks Static
+
+| | Lyngpacks | Lyngpacks Static |
+|---|---|---|
+| Input | Application source code | Static site source |
+| Output | A container image | A directory of static files, optionally uploaded to S3 |
+| Image | `lyngbak/lyngpacks` | `lyngbak/lyngpacks-static` |
+
+Start with the [quickstart](/static/quickstart).

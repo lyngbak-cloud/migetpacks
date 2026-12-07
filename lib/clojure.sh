@@ -1,5 +1,5 @@
 #!/bin/bash
-# Clojure (Leiningen) build support for migetpacks
+# Clojure (Leiningen) build support for lyngpacks
 
 # Get Docker images for Clojure builds
 # Sets: BUILD_IMAGE, RUNTIME_IMAGE
