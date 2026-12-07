@@ -80,7 +80,7 @@
           {
             "group": "Static sites",
             "pages": [
-              "static/index",
+              "static",
               "static/quickstart",
               "static/generators",
               "static/configuration"
