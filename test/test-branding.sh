@@ -15,7 +15,8 @@ FAILED=0
 
 leftovers=$(git grep -n -i 'migetpacks' -- . ':!docs' ':!test/test-branding.sh' \
   | grep -v -E '^\.github/workflows/release\.yml:[0-9]+:.*miget/migetpacks:' \
-  | grep -v -E '^Dockerfile(\.alpine)?:[0-9]+:ENV MIGETPACKS_VERSION=\$\{LYNGPACKS_VERSION\}$' \
+  | grep -v -E '^Dockerfile(\.alpine)?:[0-9]+:(ARG MIGETPACKS_VERSION=""|ENV LYNGPACKS_VERSION=\$\{LYNGPACKS_VERSION:-\$MIGETPACKS_VERSION\}|ENV MIGETPACKS_VERSION=\$\{LYNGPACKS_VERSION\})$' \
+  | grep -v -E '^bin/build:[0-9]+:.*"\$\{LYNGPACKS_VERSION:-\$\{MIGETPACKS_VERSION:-\}\}"' \
   | grep -v -E '^README\.md:[0-9]+:.*formerly Migetpacks' || true)
 
 if [ -n "$leftovers" ]; then
@@ -63,6 +64,24 @@ if echo "$copy_job" | grep -q -F 'needs: release' \
   echo -e "${GREEN}PASSED${NC} the copy runs in its own job after the release job"
 else
   echo -e "${RED}FAILED${NC} the copy does not run in its own job after the release job"
+  FAILED=1
+fi
+
+for df in Dockerfile Dockerfile.alpine; do
+  if grep -q -x -F 'ARG MIGETPACKS_VERSION=""' "$df" \
+     && grep -q -x -F 'ENV LYNGPACKS_VERSION=${LYNGPACKS_VERSION:-$MIGETPACKS_VERSION}' "$df" \
+     && grep -q -x -F 'ENV MIGETPACKS_VERSION=${LYNGPACKS_VERSION}' "$df"; then
+    echo -e "${GREEN}PASSED${NC} $df accepts and sets MIGETPACKS_VERSION"
+  else
+    echo -e "${RED}FAILED${NC} $df does not accept and set MIGETPACKS_VERSION"
+    FAILED=1
+  fi
+done
+
+if grep -q -F '"${LYNGPACKS_VERSION:-${MIGETPACKS_VERSION:-}}"' bin/build; then
+  echo -e "${GREEN}PASSED${NC} bin/build falls back to MIGETPACKS_VERSION"
+else
+  echo -e "${RED}FAILED${NC} bin/build does not fall back to MIGETPACKS_VERSION"
   FAILED=1
 fi
 
