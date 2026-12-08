@@ -405,7 +405,7 @@ ensure_build_meta_json() {
   local language="${1:-unknown}"
   if [ -z "$BUILD_META_JSON" ]; then
     BUILD_META_JSON=$(gather_build_meta "$EFFECTIVE_SOURCE_DIR" \
-      "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${LYNGPACKS_VERSION:-}" "$language")
+      "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${LYNGPACKS_VERSION:-${MIGETPACKS_VERSION:-}}" "$language")
   fi
 }
 
