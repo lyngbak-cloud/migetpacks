@@ -14,7 +14,6 @@ cd "$ROOT_DIR"
 FAILED=0
 
 leftovers=$(git grep -n -i 'migetpacks' -- . ':!docs' ':!test/test-branding.sh' \
-  | grep -v 'MIGETPACKS_VERSION' \
   | grep -v -E '^\.github/workflows/release\.yml:[0-9]+:.*miget/migetpacks:' \
   | grep -v -E '^README\.md:[0-9]+:.*formerly Migetpacks' || true)
 
