@@ -23,7 +23,7 @@ PHP version is resolved in the following priority order:
 Version constraints from `composer.json` (e.g., `>=8.2`, `^8.3`) are normalized to Docker-compatible versions.
 
 <Note>
-FrankenPHP supports PHP 8.2, 8.3, and 8.4. Older versions will fall back to PHP 8.2 with a warning.
+Lyngpacks uses the FrankenPHP image for the PHP version you ask for, from 8.2 up. Older versions fall back to PHP 8.2 with a warning.
 </Note>
 
 ## Build Process
@@ -36,8 +36,7 @@ FROM dunglas/frankenphp:builder-php8.3 AS builder
 WORKDIR /build
 
 # Install PHP extensions detected from composer.json
-RUN apt-get update && apt-get install -y ... \
-    && docker-php-ext-install pdo_pgsql gd ...
+RUN install-php-extensions pdo_pgsql gd ...
 
 # Layer caching: copy dependency files first
 COPY composer.json composer.lock* ./
@@ -51,13 +50,14 @@ COPY . .
 
 # Runtime stage
 FROM dunglas/frankenphp:php8.3
+RUN install-php-extensions pdo_pgsql gd ...
 WORKDIR /app
 COPY --from=builder --chown=1000:1000 /build /app
 ```
 
 ### PHP Extension Detection
 
-Extensions declared in `composer.json` under `require` with the `ext-` prefix are automatically installed:
+Extensions declared in `composer.json` under `require` with the `ext-` prefix are installed with `install-php-extensions` in both the build image and the runtime image, so they are there when the app runs. Extensions PHP already has, such as `json` or `zend-opcache`, are skipped:
 
 ```json
 {
@@ -81,21 +81,21 @@ Lyngpacks automatically detects the web root directory by checking for these dir
 
 ## Run Command
 
-The default run command uses FrankenPHP with Caddy:
+The default run command serves the web root with FrankenPHP:
 
 ```bash
-frankenphp run --config /etc/caddy/Caddyfile
+frankenphp php-server --listen :$PORT -r public
 ```
 
 Override with `RUN_COMMAND` or a `Procfile`:
 
 ```text
-web: frankenphp run --config /etc/caddy/Caddyfile
+web: frankenphp php-server --listen :$PORT -r public
 ```
 
 ### PHP Configuration
 
-Production PHP settings are automatically configured via environment variables:
+Production PHP settings are written to `$PHP_INI_DIR/conf.d/zz-lyngpacks.ini` and read from environment variables:
 
 | Setting | Default |
 |---------|---------|

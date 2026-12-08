@@ -1,4 +1,4 @@
-.PHONY: help build build-alpine push push-alpine test test-detect test-build-vars test-build-meta test-inject-env test-build-retry test-branding test-nodejs test-python test-go test-rust test-dotnet clean install
+.PHONY: help build build-alpine push push-alpine test test-detect test-build-vars test-build-meta test-inject-env test-build-retry test-branding test-php test-nodejs test-python test-go test-rust test-dotnet clean install
 
 # Variables
 REGISTRY ?= lyngbak
@@ -65,6 +65,10 @@ test-build-meta:
 	@echo "Running build-metadata helper tests..."
 	./test/test-build-meta.sh
 
+test-php:
+	@echo "Running PHP build tests..."
+	./test/test-php.sh
+
 test-inject-env:
 	@echo "Running custom env injection tests..."
 	./test/test-inject-env.sh
@@ -122,7 +126,7 @@ test-dotnet:
 		-e OUTPUT_IMAGE=test-dotnet:latest \
 		$(FULL_IMAGE)
 
-test: test-detect test-generate-secret test-build-vars test-build-meta test-inject-env test-build-retry test-branding
+test: test-detect test-generate-secret test-build-vars test-build-meta test-inject-env test-build-retry test-branding test-php
 	@echo "All tests passed ✓"
 
 clean:

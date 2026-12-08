@@ -1524,24 +1524,7 @@ if [ "$USE_DHI" = "true" ]; then
       # DHI not available for PHP - FrankenPHP is a specialized server (Go + Caddy based)
       # DHI php images are standard PHP, not FrankenPHP, so frankenphp command won't exist
       warning "Docker Hardened Images not available for PHP (uses FrankenPHP)"
-      # Use FrankenPHP images instead
-      PHP_MAJOR_MINOR=$(echo "$VERSION" | sed 's/^\([0-9]*\.[0-9]*\).*/\1/')
-      case "$PHP_MAJOR_MINOR" in
-        8.2|8.3|8.4)
-          if echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-            BUILD_IMAGE="dunglas/frankenphp:builder-php${VERSION}"
-            RUNTIME_IMAGE="dunglas/frankenphp:php${VERSION}"
-          else
-            BUILD_IMAGE="dunglas/frankenphp:builder-php${PHP_MAJOR_MINOR}"
-            RUNTIME_IMAGE="dunglas/frankenphp:php${PHP_MAJOR_MINOR}"
-          fi
-          ;;
-        *)
-          warning "PHP ${PHP_MAJOR_MINOR} not supported by FrankenPHP, using PHP 8.2"
-          BUILD_IMAGE="dunglas/frankenphp:builder-php8.2"
-          RUNTIME_IMAGE="dunglas/frankenphp:php8.2"
-          ;;
-      esac
+      php_get_images "$VERSION" false
       ;;
     java)
       # Normalize Java version (1.8 -> 8, 1.11 -> 11, etc.)
@@ -1659,24 +1642,7 @@ else
       # FrankenPHP: modern PHP app server (Go + Caddy based)
       # builder-php8.X has build tools (git, unzip, composer)
       # php8.X is the slim runtime
-      PHP_MAJOR_MINOR=$(echo "$VERSION" | sed 's/^\([0-9]*\.[0-9]*\).*/\1/')
-      case "$PHP_MAJOR_MINOR" in
-        8.2|8.3|8.4)
-          if echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-            BUILD_IMAGE="dunglas/frankenphp:builder-php${VERSION}"
-            RUNTIME_IMAGE="dunglas/frankenphp:php${VERSION}"
-          else
-            BUILD_IMAGE="dunglas/frankenphp:builder-php${PHP_MAJOR_MINOR}"
-            RUNTIME_IMAGE="dunglas/frankenphp:php${PHP_MAJOR_MINOR}"
-          fi
-          ;;
-        *)
-          # FrankenPHP minimum is 8.2, fallback for 8.1 and older
-          warning "PHP ${PHP_MAJOR_MINOR} not supported by FrankenPHP, using PHP 8.2"
-          BUILD_IMAGE="dunglas/frankenphp:builder-php8.2"
-          RUNTIME_IMAGE="dunglas/frankenphp:php8.2"
-          ;;
-      esac
+      php_get_images "$VERSION" false
       ;;
     java)
       # Normalize Java version (1.8 -> 8, 1.11 -> 11, etc.)
@@ -1999,6 +1965,8 @@ else
     ruby_generate_runtime_base "$RUNTIME_DOCKERFILE" "$RUNTIME_IMAGE" "$EFFECTIVE_SOURCE_DIR" "$IS_DHI_IMAGE" "$DHI_USER"
   elif [ "$LANG_NORMALIZED" = "python" ]; then
     python_generate_runtime_base "$RUNTIME_DOCKERFILE" "$RUNTIME_IMAGE" "$EFFECTIVE_SOURCE_DIR"
+  elif [ "$LANG_NORMALIZED" = "php" ]; then
+    php_generate_runtime_base "$RUNTIME_DOCKERFILE" "$RUNTIME_IMAGE" "$EFFECTIVE_SOURCE_DIR"
   elif [ "$LANG_NORMALIZED" = ".net" ] || [ "$LANG_NORMALIZED" = "dotnet" ] || [ "$LANG_NORMALIZED" = "csharp" ]; then
     dotnet_generate_runtime_base "$RUNTIME_DOCKERFILE" "$RUNTIME_IMAGE"
   else
