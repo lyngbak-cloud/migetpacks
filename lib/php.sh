@@ -14,7 +14,7 @@ php_get_images() {
     # FrankenPHP: modern PHP app server (Go + Caddy based)
     local php_major_minor=$(echo "$version" | sed 's/^\([0-9]*\.[0-9]*\).*/\1/')
     case "$php_major_minor" in
-      8.2|8.3|8.4)
+      8.[2-9]|8.[1-9][0-9]|9.*)
         if echo "$version" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
           BUILD_IMAGE="dunglas/frankenphp:builder-php${version}"
           RUNTIME_IMAGE="dunglas/frankenphp:php${version}"
@@ -40,6 +40,26 @@ php_detect_extensions() {
   if [ -f "$build_dir/composer.json" ]; then
     jq -r '.require // {} | keys[] | select(startswith("ext-")) | sub("ext-"; "")' "$build_dir/composer.json" 2>/dev/null | tr '\n' ' ' | xargs
   fi
+}
+
+# Install the ext-* requirements the image lacks. Loaded modules are skipped,
+# matched the way composer names them (lowercase, spaces as dashes).
+# Args: dockerfile_path, extensions
+php_generate_extensions_install() {
+  local dockerfile="$1"
+  local php_extensions="$2"
+
+  [ -z "$php_extensions" ] && return
+
+  cat >> "$dockerfile" <<EOF
+
+# Install PHP extensions: $php_extensions
+RUN loaded=\$(php -m | tr 'A-Z ' 'a-z-'); missing=""; \\
+    for ext in $php_extensions; do \\
+      echo "\$loaded" | grep -qx "\$ext" || missing="\$missing \$ext"; \\
+    done; \\
+    if [ -n "\$missing" ]; then install-php-extensions \$missing; fi
+EOF
 }
 
 # Detect web root directory
@@ -88,16 +108,7 @@ RUN for ext in $php_extensions; do \\
     done
 EOF
     else
-      cat >> "$dockerfile" <<EOF
-# Install PHP extensions: $php_extensions
-RUN apt-get update && apt-get install -y --no-install-recommends \\
-      libpng-dev libjpeg-dev libfreetype6-dev libzip-dev libicu-dev libpq-dev libonig-dev \\
-    && docker-php-ext-configure gd --with-freetype --with-jpeg 2>/dev/null || true \\
-    && for ext in $php_extensions; do \\
-         docker-php-ext-install "\$ext" 2>/dev/null || echo "Extension \$ext may need manual installation"; \\
-       done \\
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
-EOF
+      php_generate_extensions_install "$dockerfile" "$php_extensions"
     fi
   fi
 
@@ -225,10 +236,12 @@ EOF
 }
 
 # Generate runtime stage base for PHP
-# Args: dockerfile_path, runtime_image
+# Extensions are installed before the app is copied, so code changes keep them cached.
+# Args: dockerfile_path, runtime_image, build_dir
 php_generate_runtime_base() {
   local dockerfile="$1"
   local runtime_image="$2"
+  local build_dir="$3"
 
   cat >> "$dockerfile" <<DOCKERFILE_FOOTER
 
@@ -239,6 +252,11 @@ FROM ${runtime_image}
 RUN getent group 1000 >/dev/null 2>&1 || groupadd -g 1000 miget; \\
     getent passwd 1000 >/dev/null 2>&1 || useradd -u 1000 -g 1000 -m miget; \\
     mkdir -p /home/miget && chown 1000:1000 /home/miget
+DOCKERFILE_FOOTER
+
+  php_generate_extensions_install "$dockerfile" "$(php_detect_extensions "$build_dir")"
+
+  cat >> "$dockerfile" <<DOCKERFILE_FOOTER
 
 WORKDIR /app
 
@@ -289,27 +307,27 @@ ENV PHP_WEBROOT=${php_webroot}
 # Configure PHP ini and Caddy data directory
 RUN mkdir -p /app/${php_webroot} /data/caddy \\
     && chown -R 1000:1000 /data/caddy \\
-    && echo 'memory_limit = \${PHP_INI_MEMORY_LIMIT}' > /usr/local/lib/php.ini \\
-    && echo 'max_execution_time = \${PHP_INI_MAX_EXECUTION_TIME}' >> /usr/local/lib/php.ini \\
-    && echo 'max_input_time = \${PHP_INI_MAX_INPUT_TIME}' >> /usr/local/lib/php.ini \\
-    && echo 'post_max_size = \${PHP_INI_POST_MAX_SIZE}' >> /usr/local/lib/php.ini \\
-    && echo 'upload_max_filesize = \${PHP_INI_UPLOAD_MAX_FILESIZE}' >> /usr/local/lib/php.ini \\
-    && echo 'max_file_uploads = \${PHP_INI_MAX_FILE_UPLOADS}' >> /usr/local/lib/php.ini \\
-    && echo 'display_errors = \${PHP_INI_DISPLAY_ERRORS}' >> /usr/local/lib/php.ini \\
-    && echo 'log_errors = \${PHP_INI_LOG_ERRORS}' >> /usr/local/lib/php.ini \\
-    && echo 'error_reporting = \${PHP_INI_ERROR_REPORTING}' >> /usr/local/lib/php.ini \\
-    && echo 'expose_php = \${PHP_INI_EXPOSE_PHP}' >> /usr/local/lib/php.ini \\
-    && echo 'date.timezone = \${PHP_INI_DATE_TIMEZONE}' >> /usr/local/lib/php.ini \\
-    && echo 'session.use_strict_mode = \${PHP_INI_SESSION_USE_STRICT_MODE}' >> /usr/local/lib/php.ini \\
-    && echo 'session.use_cookies = \${PHP_INI_SESSION_USE_COOKIES}' >> /usr/local/lib/php.ini \\
-    && echo 'session.use_only_cookies = \${PHP_INI_SESSION_USE_ONLY_COOKIES}' >> /usr/local/lib/php.ini \\
-    && echo 'session.cookie_httponly = \${PHP_INI_SESSION_COOKIE_HTTPONLY}' >> /usr/local/lib/php.ini \\
-    && echo 'session.cookie_secure = \${PHP_INI_SESSION_COOKIE_SECURE}' >> /usr/local/lib/php.ini \\
-    && echo 'session.cookie_samesite = \${PHP_INI_SESSION_COOKIE_SAMESITE}' >> /usr/local/lib/php.ini \\
-    && echo 'opcache.enable = \${PHP_INI_OPCACHE_ENABLE}' >> /usr/local/lib/php.ini \\
-    && echo 'opcache.memory_consumption = \${PHP_INI_OPCACHE_MEMORY_CONSUMPTION}' >> /usr/local/lib/php.ini \\
-    && echo 'opcache.validate_timestamps = \${PHP_INI_OPCACHE_VALIDATE_TIMESTAMPS}' >> /usr/local/lib/php.ini \\
-    && echo 'realpath_cache_size = \${PHP_INI_REALPATH_CACHE_SIZE}' >> /usr/local/lib/php.ini \\
-    && echo 'realpath_cache_ttl = \${PHP_INI_REALPATH_CACHE_TTL}' >> /usr/local/lib/php.ini
+    && echo 'memory_limit = \${PHP_INI_MEMORY_LIMIT}' > \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'max_execution_time = \${PHP_INI_MAX_EXECUTION_TIME}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'max_input_time = \${PHP_INI_MAX_INPUT_TIME}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'post_max_size = \${PHP_INI_POST_MAX_SIZE}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'upload_max_filesize = \${PHP_INI_UPLOAD_MAX_FILESIZE}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'max_file_uploads = \${PHP_INI_MAX_FILE_UPLOADS}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'display_errors = \${PHP_INI_DISPLAY_ERRORS}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'log_errors = \${PHP_INI_LOG_ERRORS}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'error_reporting = \${PHP_INI_ERROR_REPORTING}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'expose_php = \${PHP_INI_EXPOSE_PHP}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'date.timezone = \${PHP_INI_DATE_TIMEZONE}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'session.use_strict_mode = \${PHP_INI_SESSION_USE_STRICT_MODE}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'session.use_cookies = \${PHP_INI_SESSION_USE_COOKIES}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'session.use_only_cookies = \${PHP_INI_SESSION_USE_ONLY_COOKIES}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'session.cookie_httponly = \${PHP_INI_SESSION_COOKIE_HTTPONLY}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'session.cookie_secure = \${PHP_INI_SESSION_COOKIE_SECURE}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'session.cookie_samesite = \${PHP_INI_SESSION_COOKIE_SAMESITE}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'opcache.enable = \${PHP_INI_OPCACHE_ENABLE}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'opcache.memory_consumption = \${PHP_INI_OPCACHE_MEMORY_CONSUMPTION}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'opcache.validate_timestamps = \${PHP_INI_OPCACHE_VALIDATE_TIMESTAMPS}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'realpath_cache_size = \${PHP_INI_REALPATH_CACHE_SIZE}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini \\
+    && echo 'realpath_cache_ttl = \${PHP_INI_REALPATH_CACHE_TTL}' >> \$PHP_INI_DIR/conf.d/zz-lyngpacks.ini
 EOF
 }
