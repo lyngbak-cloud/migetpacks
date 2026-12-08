@@ -85,6 +85,15 @@ else
   FAILED=1
 fi
 
+if grep -q -x -F '  group: release' .github/workflows/release.yml \
+   && grep -q -x -F '  cancel-in-progress: false' .github/workflows/release.yml \
+   && grep -q -x -F '          ref: main' .github/workflows/release.yml; then
+  echo -e "${GREEN}PASSED${NC} releases run one at a time from the latest main"
+else
+  echo -e "${RED}FAILED${NC} releases can run at the same time or from an old commit"
+  FAILED=1
+fi
+
 old_site=$(grep -n -F 'miget.com' README.md || true)
 if [ -n "$old_site" ]; then
   echo -e "${RED}FAILED${NC} old site link in README.md:"
