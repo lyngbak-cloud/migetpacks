@@ -326,15 +326,54 @@ run_tests() {
 
   echo -e "\n${YELLOW}Running version constraint tests...${NC}\n"
 
-  test_version_exact "Node.js two-bound range" "nodejs" "18" "package.json" '{"engines":{"node":">=18 <21"}}'
+  export LYNGPACKS_VERSIONS_FILE="$TEST_DIR/versions.json"
+  echo '{"nodejs":{"lines":["20","22","24"]},"python":{"lines":["3.11","3.12","3.13"]},"ruby":{"lines":["3.3","3.4","4.0"]},"php":{"lines":["8.2","8.3","8.4","9.0"]}}' > "$LYNGPACKS_VERSIONS_FILE"
+
+  test_version_exact "Node.js two-bound range picks newest line inside it" "nodejs" "20" "package.json" '{"engines":{"node":">=18 <21"}}'
+  test_version_exact "Node.js open range picks newest line" "nodejs" "24" "package.json" '{"engines":{"node":">=18"}}'
+  test_version_exact "Node.js minimum with patch picks newest line" "nodejs" "24" "package.json" '{"engines":{"node":">=20.0.0"}}'
+  test_version_exact "Node.js exclusive minimum" "nodejs" "24" "package.json" '{"engines":{"node":">22"}}'
+  test_version_exact "Node.js inclusive maximum" "nodejs" "22" "package.json" '{"engines":{"node":"<=22"}}'
+  test_version_exact "Node.js caret stays in its major" "nodejs" "20" "package.json" '{"engines":{"node":"^20.11.1"}}'
+  test_version_exact "Node.js tilde stays in its major" "nodejs" "20" "package.json" '{"engines":{"node":"~20.11.1"}}'
   test_version_exact "Node.js OR range" "nodejs" "20" "package.json" '{"engines":{"node":"18 || 20"}}'
+  test_version_exact "Node.js OR of carets picks newest" "nodejs" "22" "package.json" '{"engines":{"node":"^18 || ^22"}}'
+  test_version_exact "Node.js wildcard picks newest line" "nodejs" "24" "package.json" '{"engines":{"node":"*"}}'
+  test_version_exact "Node.js range below every line keeps its lower bound" "nodejs" "16" "package.json" '{"engines":{"node":">=16 <19"}}'
+  test_version_exact "Node.js major wildcard" "nodejs" "22" "package.json" '{"engines":{"node":"22.x"}}'
+  test_version_exact "Node.js exact version stays exact" "nodejs" "22.11.0" "package.json" '{"engines":{"node":"22.11.0"}}'
+  test_version_exact "Node.js bare major stays as written" "nodejs" "18" ".nvmrc" '18\n'
   test_version_exact "Node.js engines with dependency named node" "nodejs" "22" "package.json" '{"dependencies":{"node":"^18.2.0"},"engines":{"node":"22.x"}}'
   test_version_exact "Node.js lts alias" "nodejs" "lts" ".nvmrc" 'lts/*\n'
   test_version_exact "Node.js lts codename" "nodejs" "iron" ".nvmrc" 'lts/iron\n'
-  test_version_exact "Python two-bound requires-python" "python" "3.10" "pyproject.toml" '[project]\nrequires-python = ">=3.10,<3.13"\n'
-  test_version_exact "Python Poetry caret" "python" "3.11" "pyproject.toml" '[tool.poetry.dependencies]\npython = "^3.11"\n'
-  test_version_exact "PHP single-pipe OR" "php" "8" "composer.json" '{"require":{"php":"^7.4|^8.0"}}'
+  test_version_exact "Python two-bound requires-python" "python" "3.12" "pyproject.toml" '[project]\nrequires-python = ">=3.10,<3.13"\n'
+  test_version_exact "Python open requires-python picks newest line" "python" "3.13" "pyproject.toml" '[project]\nrequires-python = ">=3.9"\n'
+  test_version_exact "Python compatible release with two parts" "python" "3.13" "pyproject.toml" '[project]\nrequires-python = "~=3.11"\n'
+  test_version_exact "Python compatible release with three parts" "python" "3.11" "pyproject.toml" '[project]\nrequires-python = "~=3.11.2"\n'
+  test_version_exact "Python equality wildcard" "python" "3.12" "pyproject.toml" '[project]\nrequires-python = "==3.12.*"\n'
+  test_version_exact "Python range below every line keeps its lower bound" "python" "3.8" "pyproject.toml" '[project]\nrequires-python = ">=3.8,<3.10"\n'
+  test_version_exact "Python Poetry caret" "python" "3.13" "pyproject.toml" '[tool.poetry.dependencies]\npython = "^3.11"\n'
+  test_version_exact "PHP single-pipe OR" "php" "8.4" "composer.json" '{"require":{"php":"^7.4|^8.0"}}'
+  test_version_exact "PHP double-pipe OR" "php" "8.4" "composer.json" '{"require":{"php":"^8.1 || ^8.2"}}'
+  test_version_exact "PHP minimum picks newest line" "php" "8.4" "composer.json" '{"require":{"php":">=8.1"}}'
+  test_version_exact "PHP tilde with two parts" "php" "8.4" "composer.json" '{"require":{"php":"~8.2"}}'
+  test_version_exact "PHP tilde with three parts" "php" "8.2" "composer.json" '{"require":{"php":"~8.2.0"}}'
   test_version_exact "PHP patch wildcard" "php" "8.4" "composer.json" '{"require":{"php":"8.4.*"}}'
+  test_version_exact "Ruby pessimistic with three parts" "ruby" "3.3" "Gemfile" 'ruby "~> 3.3.0"\n'
+  test_version_exact "Ruby pessimistic with two parts" "ruby" "3.4" "Gemfile" 'ruby "~> 3.3"\n'
+  test_version_exact "Ruby open minimum stays in its major" "ruby" "3.4" "Gemfile" 'ruby ">= 3.2"\n'
+  test_version_exact "Ruby open minimum on the new major" "ruby" "4.0" "Gemfile" 'ruby ">= 4.0"\n'
+  test_version_exact "Ruby range uses the lockfile Ruby line" "ruby" "3.3" "Gemfile" 'ruby ">= 3.2"\n' "Gemfile.lock" 'GEM\n\nRUBY VERSION\n   ruby 3.3.6p108\n\nBUNDLED WITH\n   2.5.6\n'
+  test_version_exact "Ruby lockfile outside the range is ignored" "ruby" "3.4" "Gemfile" 'ruby ">= 3.4"\n' "Gemfile.lock" 'GEM\n\nRUBY VERSION\n   ruby 3.3.6p108\n\nBUNDLED WITH\n   2.5.6\n'
+  test_version_exact "Ruby exact Gemfile version beats the lockfile" "ruby" "3.3.5" "Gemfile" 'ruby "3.3.5"\n' "Gemfile.lock" 'GEM\n\nRUBY VERSION\n   ruby 3.4.4p34\n\nBUNDLED WITH\n   2.6.7\n'
+  test_version_exact "PHP open minimum stays in its major" "php" "8.4" "composer.json" '{"require":{"php":">=8.2"}}'
+  test_version_exact "PHP explicit upper bound may cross a major" "php" "9.0" "composer.json" '{"require":{"php":">=8.2 <10"}}'
+  test_version_exact "Python open minimum below every line picks the lowest major that has one" "python" "3.13" "pyproject.toml" '[project]\nrequires-python = ">=2.7"\n'
+  test_version_exact "Ruby exact version stays exact" "ruby" "3.3.5" "Gemfile" 'ruby "3.3.5"\n'
+
+  export LYNGPACKS_VERSIONS_FILE="$TEST_DIR/missing.json"
+  test_version_exact "Range without a versions file keeps its lower bound" "nodejs" "18" "package.json" '{"engines":{"node":">=18"}}'
+  export LYNGPACKS_VERSIONS_FILE="$TEST_DIR/versions.json"
   test_version_exact "Java distribution prefix" "java" "21" "system.properties" 'java.runtime.version=zulu-21\n'
   test_version_exact "Ruby version from Gemfile file directive" "ruby" "3.3.1" "Gemfile" 'ruby file: ".tool-versions"\n' ".tool-versions" 'nodejs 20.11.0\nruby 3.3.1\n'
 }

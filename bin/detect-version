@@ -6,6 +6,117 @@ set -e
 
 BUILD_DIR=${1:-"."}
 
+VERSIONS_FILE="${LYNGPACKS_VERSIONS_FILE:-$(cd "$(dirname "$0")/.." && pwd)/lib/versions.json}"
+
+version_number() {
+  local v="${1#v}"
+  local major="${v%%.*}"
+  local rest="${v#*.}"
+  local minor=0
+  if [ "$rest" != "$v" ]; then
+    minor="${rest%%.*}"
+  fi
+  echo $((10#$major * 1000 + 10#$minor))
+}
+
+constraint_tokens() {
+  echo "$1" | grep -oE '(>=|<=|!=|==|~>|~=|>|<|=|\^|~)?[[:space:]]*v?([0-9]+(\.([0-9]+|[x*]))*|[x*])' | tr -d ' \t'
+}
+
+line_satisfies() {
+  local lang="$1" line="$2" group="$3"
+  local lower upper
+  lower=$(version_number "$line")
+  case "$line" in
+    *.*) upper=$lower ;;
+    *) upper=$((lower + 999)) ;;
+  esac
+
+  local token op ver parts major minor value low high
+  while IFS= read -r token; do
+    [ -z "$token" ] && continue
+    op=$(echo "$token" | sed -E 's/^([^0-9v*x]*).*/\1/')
+    ver=$(echo "$token" | sed -E 's/^[^0-9v*x]*v?//; s/(\.[x*])+$//')
+    if [ -z "$ver" ] || [ "$ver" = "*" ] || [ "$ver" = "x" ]; then
+      continue
+    fi
+    parts=$(echo "$ver" | awk -F. '{print NF}')
+    major="${ver%%.*}"
+    value=$(version_number "$ver")
+    minor=$((value - 10#$major * 1000))
+    case "$op" in
+      ">=") [ "$upper" -ge "$value" ] || return 1 ;;
+      ">") [ "$upper" -gt "$value" ] || return 1 ;;
+      "<") [ "$lower" -lt "$value" ] || return 1 ;;
+      "<=") [ "$lower" -le "$value" ] || return 1 ;;
+      "!=") ;;
+      *)
+        low=$value
+        case "$op" in
+          "^") high=$(((10#$major + 1) * 1000)) ;;
+          "~"|"~>"|"~=")
+            if [ "$parts" -ge 3 ] || { [ "$parts" -eq 2 ] && [ "$lang" = "nodejs" ]; }; then
+              high=$((10#$major * 1000 + minor + 1))
+            else
+              high=$(((10#$major + 1) * 1000))
+            fi
+            ;;
+          *)
+            if [ "$parts" -ge 2 ]; then
+              high=$((value + 1))
+            else
+              high=$(((10#$major + 1) * 1000))
+            fi
+            ;;
+        esac
+        [ "$upper" -ge "$low" ] && [ "$lower" -lt "$high" ] || return 1
+        ;;
+    esac
+  done <<< "$(constraint_tokens "$group")"
+  return 0
+}
+
+group_is_open_ended() {
+  local tokens
+  tokens=$(constraint_tokens "$1")
+  [ -n "$tokens" ] || return 1
+  ! echo "$tokens" | grep -qvE '^(>=|>|!=)'
+}
+
+resolve_newest_line() {
+  local lang="$1" constraint="$2"
+  [ -f "$VERSIONS_FILE" ] || return 0
+  echo "$constraint" | grep -qE '[<>^~|*,xX=[:space:]]' || return 0
+
+  local lines line group candidate open cap_major major best="" best_number=-1
+  lines=$(jq -r --arg lang "$lang" '.[$lang].lines // [] | .[]' "$VERSIONS_FILE" 2>/dev/null) || return 0
+  [ -n "$lines" ] || return 0
+
+  while IFS= read -r group; do
+    [ -z "$(echo "$group" | tr -d '[:space:]')" ] && continue
+    open=false
+    if [ "$lang" != "nodejs" ] && group_is_open_ended "$group"; then
+      open=true
+    fi
+    candidate=""
+    cap_major=""
+    for line in $lines; do
+      line_satisfies "$lang" "$line" "$group" || continue
+      if [ "$open" = true ]; then
+        major="${line%%.*}"
+        [ -z "$cap_major" ] && cap_major="$major"
+        [ "$major" = "$cap_major" ] || continue
+      fi
+      candidate="$line"
+    done
+    if [ -n "$candidate" ] && [ "$(version_number "$candidate")" -gt "$best_number" ]; then
+      best="$candidate"
+      best_number=$(version_number "$candidate")
+    fi
+  done <<< "$(echo "$constraint" | sed 's/||/|/g' | tr '|' '\n')"
+  echo "$best"
+}
+
 # Normalize version constraint to Docker-compatible version
 # Handles:
 #   - "||" separated alternatives: "20.x || 22.x || 24.x" -> picks highest major version
@@ -14,8 +125,18 @@ BUILD_DIR=${1:-"."}
 #   - Plain versions: "20.0.0" -> kept as-is (Docker has specific version tags)
 normalize_version_constraint() {
   local constraint="$1"
+  local lang="$2"
   local highest_major=0
   local result=""
+
+  if [ -n "$lang" ]; then
+    result=$(resolve_newest_line "$lang" "$constraint")
+    if [ -n "$result" ]; then
+      echo "$result"
+      return 0
+    fi
+    result=""
+  fi
 
   # Remove 'v' prefix if present
   constraint=$(echo "$constraint" | sed 's/^v//')
@@ -114,7 +235,7 @@ detect_node_version() {
   # Normalize complex version constraints to Docker-compatible versions
   # Handle "||" separated alternatives: "20.x || 22.x || 24.x" -> pick highest
   # Handle semver operators: ">=18", "^20", "~20.0.0" -> extract base version
-  version=$(normalize_version_constraint "$version")
+  version=$(normalize_version_constraint "$version" "nodejs")
 
   echo "$version"
   return 0
@@ -191,7 +312,18 @@ detect_ruby_version() {
   version=$(echo "$version" | sed 's/^ruby-//')
 
   # Normalize version constraints to Docker-compatible versions
-  version=$(normalize_version_constraint "$version")
+  if [ -z "$RUBY_VERSION" ] && [ ! -f "$BUILD_DIR/.ruby-version" ] && [ -f "$BUILD_DIR/Gemfile.lock" ] \
+     && echo "$version" | grep -qE '[<>~^=]'; then
+    local locked_line
+    locked_line=$(grep -A1 '^RUBY VERSION' "$BUILD_DIR/Gemfile.lock" | tail -1 | \
+      sed -nE 's/^[[:space:]]*ruby ([0-9]+\.[0-9]+)\.[0-9]+.*/\1/p')
+    if [ -n "$locked_line" ] && line_satisfies "ruby" "$locked_line" "$version"; then
+      echo "$locked_line"
+      return 0
+    fi
+  fi
+
+  version=$(normalize_version_constraint "$version" "ruby")
 
   echo "$version"
   return 0
@@ -233,7 +365,7 @@ detect_python_version() {
 
     if [ -n "$version" ]; then
       # Normalize version constraint (e.g., ">=3.13" -> "3.13")
-      version=$(normalize_version_constraint "$version")
+      version=$(normalize_version_constraint "$version" "python")
       echo "$version"
       return 0
     fi
@@ -247,7 +379,7 @@ detect_python_version() {
       tr -d '[:space:]')
 
     if [ -n "$version" ]; then
-      version=$(normalize_version_constraint "$version")
+      version=$(normalize_version_constraint "$version" "python")
       echo "$version"
       return 0
     fi
@@ -258,7 +390,7 @@ detect_python_version() {
       tr -d '[:space:]')
 
     if [ -n "$version" ]; then
-      version=$(normalize_version_constraint "$version")
+      version=$(normalize_version_constraint "$version" "python")
       echo "$version"
       return 0
     fi
@@ -330,7 +462,7 @@ detect_php_version() {
 
     if [ -n "$version" ]; then
       # Normalize composer version constraints to Docker-compatible versions
-      version=$(normalize_version_constraint "$version")
+      version=$(normalize_version_constraint "$version" "php")
       echo "$version"
       return 0
     fi
