@@ -147,6 +147,30 @@ Each language checks sources in the order listed below. The first match wins.
 
 Lyngpacks normalizes version constraints found in project files to Docker-compatible image tags. The following transformations are applied:
 
+### Ranges resolve to the newest supported line
+
+For Node.js, Python, Ruby and PHP, a version range resolves to the newest supported release line that satisfies it. The supported lines ship with Lyngpacks in `lib/versions.json`: active LTS lines for Node.js, and lines that are still maintained and at least 180 days old for Python, Ruby and PHP. The image tag for a line always points at its latest patch release.
+
+With Node.js lines `22`, `24` and `26`, Python lines `3.11` to `3.14`, Ruby lines `3.3`, `3.4` and `4.0`, and PHP lines `8.2` to `8.5`:
+
+```text
+>=18             ->  26     (package.json engines.node)
+^22.3.0          ->  22     (package.json engines.node)
+>=3.10,<3.13     ->  3.12   (pyproject.toml requires-python)
+~> 3.3           ->  3.4    (Gemfile ruby)
+>= 3.2           ->  3.4    (Gemfile ruby)
+^8.1             ->  8.5    (composer.json require.php)
+```
+
+Two rules keep a range from moving an app onto a new major version by surprise:
+
+- A range with only a lower bound, such as `>= 3.2` or `>=8.2`, stays within one major version: `>= 3.2` resolves to `3.4`, not `4.0`. Node.js is the exception, because each Node.js line is a major version.
+- For Ruby, when the `Gemfile` gives a range and `Gemfile.lock` records a `RUBY VERSION` inside it, that release line is used.
+
+An exact version such as `22.11.0` is never changed. To keep a specific line, pin it in `.node-version`, `.python-version`, `.ruby-version` or `.php-version`.
+
+When no supported line satisfies the range, or for other languages, the rules below apply.
+
 ### Prefix Removal
 
 The `v` prefix is stripped from versions:
